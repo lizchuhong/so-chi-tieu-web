@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi" data-palette="manifest">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#edf0df">
+  <meta name="description" content="Sổ cá nhân để quản lý nguồn tiền, theo dõi thu chi và lập kế hoạch tiết kiệm bằng VNĐ.">
+  <title>Sổ Chi Tiêu</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Sổ Chi Tiêu">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./appearance.css">
+  <link rel="stylesheet" href="./admin.css">
+  <link rel="stylesheet" href="./community.css">
+  <link rel="stylesheet" href="./credit.css">
+  <link rel="stylesheet" href="./device.css">
+  <script type="module" src="./start.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Đến nội dung chính</a>
+  <main id="device-gate"></main><div class="shell" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="#overview" aria-label="Sổ Chi Tiêu, tổng quan">
+        <img src="./icon.svg" width="41" height="41" alt="">
+        <span><strong>Sổ Chi Tiêu</strong><small>Manifest giàu ✧</small></span>
+      </a>
+      <div class="nav-label">SỔ CỦA BẠN</div>
+      <nav class="nav" id="nav" aria-label="Điều hướng chính"></nav>
+      <button class="wealth-sidebar" type="button" data-action="appearance" aria-label="Chọn màu giao diện Manifest giàu"><img src="./art/wealth-god.png" alt="" width="378" height="582" loading="lazy"><span>Đa tài · Đa lộc<small>Chọn vibe của bạn ↗</small></span></button>
+      <div class="sidebar-foot">
+        <span class="sidebar-unit" aria-hidden="true">₫</span>
+        <div><strong>Sổ trên máy</strong><small>Đơn vị tiền tệ · VNĐ</small></div>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="breadcrumb" id="breadcrumb">Sổ cá nhân</div>
+        <a class="mobile-brand" href="#overview"><img src="./icon.svg" alt="" width="30" height="30"> Sổ Chi Tiêu</a>
+        <div class="topbar-actions">
+          <button class="button button-quiet topbar-action" type="button" data-action="install-app" aria-label="Cài app lên điện thoại">▣ <span>Cài app</span></button>
+          <button class="button button-quiet topbar-action" type="button" data-action="appearance" aria-label="Màu giao diện và ngày sinh">✧ <span>Màu của tôi</span></button>
+          <button class="button button-quiet topbar-action" type="button" data-action="share-app" aria-label="Chia sẻ ứng dụng">↗ <span>Chia sẻ</span></button>
+          <button class="button button-quiet topbar-action" id="community-button" type="button" data-action="community-open" aria-label="Bạn bè, tin nhắn và sổ chung" hidden>↗ <span>Bạn bè</span></button>
+          <button class="button button-quiet topbar-action" id="profile-button" type="button" data-action="profile" aria-label="Sao lưu và khóa sổ" hidden>◉ <span>Tài khoản</span></button>
+          <button class="button button-quiet theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Bật giao diện tối">Giao diện tối</button>
+        </div>
+      </header><div class="device-label"><span id="sync-status" role="status">Sổ trên máy · Lưu riêng</span><a id="open-cloud" rel="noreferrer" target="_blank">Mở sổ đồng bộ</a></div>
+      <main id="main" class="content" tabindex="-1" aria-busy="true">
+        <div class="loading" role="status"><span class="spinner" aria-hidden="true"></span> Đang mở sổ của bạn…</div>
+      </main>
+    </div>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

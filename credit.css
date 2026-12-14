@@ -1,0 +1,46 @@
+.credit-overview { padding: 20px; margin: 20px 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); gap: 18px; align-items: center; }
+.credit-overview h2 { font-size: 18px; margin-top: 8px; }
+.credit-overview p, .credit-section > header p { font-size: 12px; color: var(--muted); }
+.credit-overview dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 0; }
+.credit-overview dt { font-size: 11px; color: var(--muted); }
+.credit-overview dd { margin: 8px 0 0; font-size: 20px; font-weight: 750; overflow-wrap: anywhere; }
+.credit-overview > a { font-size: 12px; }
+.credit-section { margin-top: 28px; }
+.credit-section > .panel-head { margin-bottom: 16px; }
+.credit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.credit-card { padding: 22px; min-width: 0; }
+.credit-card > header { display: flex; align-items: start; gap: 11px; }
+.credit-card > header > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.credit-card h3 { font-size: 17px; margin: 0; }
+.credit-card small { color: var(--muted); font-size: 11px; }
+.credit-card header .button { font-size: 11px; min-height: 32px; padding: 7px 9px; }
+.credit-balance-label { margin: 24px 0 3px; color: var(--muted); font-size: 12px; }
+.credit-balance { display: block; font-size: 34px; color: var(--rose-ink); letter-spacing: -.04em; overflow-wrap: anywhere; }
+.credit-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 20px 0; }
+.credit-facts dt { color: var(--muted); font-size: 11px; }
+.credit-facts dd { font-size: 13px; font-weight: 650; margin: 4px 0 0; overflow-wrap: anywhere; }
+.credit-estimate { border-radius: 11px; padding: 13px; background: var(--sage); font-size: 12px; margin: 10px 0; }
+.credit-estimate p { font-size: 18px; font-weight: 700; margin: 7px 0; }
+.credit-estimate small { display: block; font-size: 11px; line-height: 1.7; }
+.credit-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+.credit-actions .button { white-space: normal; font-size: 12px; }
+.credit-alert { border-radius: 9px; padding: 9px 12px; background: var(--rose); color: var(--rose-ink); font-size: 12px; }
+.credit-empty { padding: 20px; color: var(--muted); font-size: 13px; }
+.credit-settings { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 5px 0; display: grid; gap: 11px; min-width: 0; }
+.credit-settings legend { font-weight: 700; font-size: 13px; }
+.credit-settings > p, .credit-settings > small, .credit-settings > a { font-size: 11px; color: var(--muted); line-height: 1.7; }
+.credit-confirm { display: flex !important; gap: 9px; align-items: start; font-size: 12px !important; line-height: 1.65; }
+.credit-confirm input[type=checkbox] { width: 18px; height: 18px; flex: none; margin: 0; }
+.credit-entry-hint { padding: 10px 12px; border-radius: 9px; background: var(--sage); color: var(--sage-ink); font-size: 12px; }
+.credit-debt-label { display: inline-block; color: var(--rose-ink); background: var(--rose); padding: 2px 6px; border-radius: 5px; font-size: 10px; }
+@media (max-width: 1100px) { .credit-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .credit-overview { grid-template-columns: minmax(0, 1fr); } .credit-overview dl { grid-template-columns: minmax(0, 1fr); gap: 12px; } .credit-overview dl div { display: flex; justify-content: space-between; gap: 10px; } .credit-overview dd { margin: 0; font-size: 16px; } .credit-card { padding: 17px; } .credit-section > .panel-head { flex-wrap: wrap; gap: 10px; } }
+.credit-confirm[hidden] { display: none !important; }
+.credit-history { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 14px; font-size: 12px; }
+.credit-history summary { cursor: pointer; font-weight: 700; color: var(--sage-ink); padding: 6px 0; }
+.credit-history h4 { margin: 16px 0 8px; }
+.credit-adjustments { max-height: 300px; overflow: auto; padding-left: 20px; }
+.credit-adjustments li { padding: 10px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.credit-adjustments p { margin: 5px 0; }
+#credit-reconciliation-form textarea { display: block; width: 100%; min-width: 0; min-height: 80px; margin-top: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 9px; color: var(--text); background: var(--input); font: inherit; resize: vertical; }
+#credit-reconciliation-form textarea[aria-invalid="true"] { border-color: var(--negative); }
