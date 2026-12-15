@@ -3,10 +3,10 @@ import {blankBook,change,fromOriginal} from './ledger.mjs';
 import {derive,seal,storage as deviceStorage,unlock} from './vault.mjs';
 import {todayInVietnam} from './finance.mjs';
 
-const online='https://so-chi-tieu-ca-nhan-diep.giving-earth-6889.chatgpt.site/';
+const archiveURL='https://so-chi-tieu-ca-nhan-diep.giving-earth-6889.chatgpt.site/du-lieu-cu';
 const openSync='<a class="button button-secondary sync-link" href="'+syncUrl+'" rel="noreferrer">Mở sổ mã hóa đồng bộ</a>';
-const openCloud='<a class="button button-secondary" href="'+online+'" rel="noreferrer">Mở sổ cũ trên ChatGPT</a>';
-const legacyHelp='<details><summary>Chép dữ liệu từ sổ cũ</summary><p>Đăng nhập sổ cũ rồi <a href="'+online+'api/state" target="_blank" rel="noreferrer">mở dữ liệu cá nhân</a> và lưu dưới dạng JSON. Chọn tệp đó bên dưới để tạo bản sao độc lập. Tệp gốc chứa thông tin riêng tư, hãy giữ trên máy và xóa sau khi nhập. Không gửi tệp cho người khác.</p></details>';
+const archiveLink='<a href="'+archiveURL+'" target="_blank" rel="noopener noreferrer">Tải dữ liệu sổ cũ</a>';
+const legacyHelp='<details><summary>Chép dữ liệu từ sổ cũ</summary><p>'+archiveLink+' bằng tài khoản ChatGPT đã dùng trước đây. Chọn tệp JSON bên dưới để kiểm tra số ví và giao dịch trước khi nhập.</p><p>Tệp chỉ chứa sổ cá nhân và chưa mã hóa. Giữ tệp trên máy riêng, kiểm tra số dư sau khi nhập rồi xóa tệp.</p></details>';
 const backupInput='<label>Chọn bản sao<input name="copy" required type="file" accept=".json,application/json"></label>';
 const pass=(title,newKey=false)=>'<label>'+title+'<input type="password" required minlength="10" maxlength="512" autocomplete="'+(newKey?'new':'current')+'-password" name="pass"></label>';
 const newPass=pass('Đặt mật khẩu cho sổ của bạn',true)+'<label>Nhập lại mật khẩu<input type="password" name="repeat" minlength="10" maxlength="512" autocomplete="new-password" required></label><small>Từ 10 ký tự. Hãy ghi nhớ vì ứng dụng không thể khôi phục mật khẩu.</small>';
@@ -44,17 +44,17 @@ function showGate(mode) {
   const existing=!!box;
   const start=mode==='create', restore=mode==='restore', copy=mode==='original';
   const title=copy?'Chép từ sổ cũ':restore?'Mở bản sao':(start?'Tạo ':'Mở ')+(privateSync?'sổ đồng bộ':'sổ trên máy');
-  const note=privateSync?'Sổ được mã hóa trước khi gửi. Dùng cùng tài khoản ChatGPT và mật khẩu sổ trên máy tính và điện thoại.':(existing?'Dữ liệu được mã hóa trên trình duyệt này.':'Sổ riêng trên trình duyệt này có kế hoạch 20 tỷ và gợi ý đầu tư. Bản lưu trên máy tách riêng với sổ đồng bộ.');
+  const note=copy?'Bản cũ đã ngừng ghi. Bạn có thể chuyển sổ cá nhân sang đây. Dữ liệu chỉ được chép sau khi bạn xác nhận.':privateSync?'Sổ được mã hóa trước khi gửi. Dùng cùng tài khoản ChatGPT và mật khẩu sổ trên máy tính và điện thoại.':(existing?'Dữ liệu được mã hóa trên trình duyệt này.':'Sổ riêng trên trình duyệt này có kế hoạch 20 tỷ và gợi ý đầu tư. Bản lưu trên máy tách riêng với sổ đồng bộ.');
   const cloudInfo=privateSync&&existing?'<h2>Sổ của bạn</h2><p>Mở sổ để xem bản mới nhất. Bạn có thể tải bản sao hoặc nhập dữ liệu cũ trong mục Sao lưu.</p>':privateSync?'<h2>Chuyển sổ sang đây</h2><p>Chọn bản sao đã mã hóa từ máy hoặc chép dữ liệu sổ cũ một lần. Sau đó dùng trang này trên các thiết bị.</p>':'<h2>Dùng trên nhiều thiết bị</h2><p>Lưu bản mã hóa riêng tư qua tài khoản ChatGPT. Khi đổi máy, mở cùng đường dẫn để xem bản mới nhất.</p>'+openSync;
   const body=restore?backupInput+pass('Mật khẩu của bản sao'):copy?legacyHelp.replace('<details>','<details open>')+backupInput+newPass:start?newPass:pass('Mật khẩu của sổ');
   gate.innerHTML='<header><img src="./icon.svg" width="44" height="44" alt="">Sổ Chi Tiêu</header>'+
     '<div class="gate-grid"><section class="gate-intro"><img src="./art/three-blessings.png" alt="" width="138">'+
     '<p class="eyebrow">SỔ CÁ NHÂN</p><h1>Tiền ơi,<br>về nhà!</h1>'+
     '<p>Ghi lại chi tiêu, theo dõi khoản nợ và tính số tiền có thể đầu tư từ lương tháng này.</p>'+
-    '<div class="gate-cloud">'+cloudInfo+openCloud+'</div></section>'+
+    '<div class="gate-cloud">'+cloudInfo+'</div></section>'+
     '<section class="gate-form"><h2>'+title+'</h2><p>'+note+'</p>'+
     '<form id="gate-form">'+body+warning+'<button class="button button-primary">'+(start?'Tạo và mở sổ':copy?'Kiểm tra bản nhập':restore?'Kiểm tra bản sao':'Mở sổ')+'</button></form>'+
-    '<div class="gate-links">'+(existing?'':restore||copy?'<button data-mode="'+(existing?'open':'create')+'">Quay lại</button>':'<button data-mode="restore">Mở bản sao đã mã hóa</button>'+(!existing?'<button data-mode="original">Chép từ sổ cũ</button>':''))+'</div>'+
+    '<div class="gate-links">'+(existing?'':restore||copy?'<button data-mode="'+(existing?'open':'create')+'">'+(copy?'Tạo sổ mới hoặc mở bản sao':'Quay lại')+'</button>':'<button data-mode="restore">Mở bản sao đã mã hóa</button>'+(!existing?'<button data-mode="original">Chép từ sổ cũ</button>':''))+'</div>'+
     '<small>'+(privateSync?'Dữ liệu sổ cũ chỉ được chép khi bạn chọn nhập.':'Lưu bản sao trước khi xóa dữ liệu trình duyệt hoặc đổi máy.')+'</small></section></div>';
   for(const el of gate.querySelectorAll('[data-mode]')) el.onclick=()=>showGate(el.dataset.mode);
   const form=gate.querySelector('form');
@@ -91,7 +91,7 @@ export function menu(open) {
     '<button class="button button-secondary">Kiểm tra trước khi nhập</button></form></details>'+
     '<details><summary>Nhập từ sổ cũ trên ChatGPT</summary>'+legacyHelp.replace('<details>','<details open>')+'<form id="copy-book">'+backupInput+'<button class="button button-secondary">Kiểm tra sổ cũ</button></form></details>'+
     '<details><summary>Khôi phục lần lưu liền trước</summary><button type="button" class="button button-secondary" id="last-copy">Tải bản trước</button></details>'+
-    '<hr>'+(privateSync?'':'<h3>Chuyển sang sổ đồng bộ</h3><p>Tải bản sao toàn sổ rồi mở sổ đồng bộ và chọn Mở bản sao đã mã hóa. Hai bản lưu độc lập.</p>'+openSync)+'<p>Sổ cũ vẫn giữ dữ liệu, bạn bè và sổ chung của bạn.</p>'+openCloud+warning+'</div>',{kind:'local'},'#backup');
+    '<hr>'+(privateSync?'':'<h3>Chuyển sang sổ đồng bộ</h3><p>Tải bản sao toàn sổ rồi mở sổ đồng bộ và chọn Mở bản sao đã mã hóa. Hai bản lưu độc lập.</p>'+openSync)+warning+'</div>',{kind:'local'},'#backup');
   const error=document.querySelector('.device-menu [role=alert]');
   document.querySelector('#backup').onclick=()=>exportBook(box);
   document.querySelector('#last-copy').onclick=async()=>{
@@ -153,14 +153,16 @@ function watchChanges(){
 }
 export async function start() {
   const cloud=document.querySelector('#open-cloud');
-  cloud.href=privateSync?online:syncUrl;
-  cloud.textContent=privateSync?'Mở sổ cũ':'Mở sổ đồng bộ';
+  cloud.href=privateSync?archiveURL:syncUrl;
+  cloud.textContent=privateSync?'Tải dữ liệu sổ cũ':'Mở sổ đồng bộ';
   try {
     if(!crypto.subtle) throw Error('Cần mở trang qua HTTPS.');
     db=await deviceStorage(); box=await db.read();
-    showGate(box?'open':'create');
+    const fromOldSite=!privateSync && location.hash==='#so-cu';
+    if(fromOldSite) history.replaceState(null,'',location.pathname+location.search);
+    showGate(box?'open':fromOldSite?'original':'create');
   } catch(e) {
-    gate.innerHTML='<h2>Không thể mở sổ</h2><p role="alert"></p>'+openCloud;
+    gate.innerHTML='<h2>Không thể mở sổ</h2><p role="alert"></p>'+archiveLink;
     gate.querySelector('p').textContent=e.message;
     const button=document.createElement('button');button.className='button button-primary';button.textContent='Thử lại';button.onclick=()=>location.reload();gate.append(button);
   }
