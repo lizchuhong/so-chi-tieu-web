@@ -37,9 +37,13 @@ export async function unlock(box,password) {
   try {
     if(!['sct-device-1','sct-gzip-1'].includes(box?.format) || !box.salt || decode(box.iv).length!==12) throw Error();
     const keys=await derive(password,box.salt);
-    const contents=await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(box.iv),additionalData:context},keys.key,decode(box.box));
-    return {keys,book:validate(JSON.parse(new TextDecoder().decode(box.format==='sct-gzip-1'?await compress(contents,new DecompressionStream('gzip')):contents)))};
+    return {keys,book:await readWithKey(box,keys)};
   } catch { throw Error('Mật khẩu chưa khớp hoặc bản lưu bị hỏng. Kiểm tra chữ hoa, dấu và khoảng trắng. Sổ hiện tại vẫn được giữ.'); }
+}
+export async function readWithKey(box,keys) {
+  if (box.salt!==keys.salt || !['sct-device-1','sct-gzip-1'].includes(box.format)) throw Error('Hãy đăng nhập lại để tải bản lưu này.');
+  const contents=await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(box.iv),additionalData:context},keys.key,decode(box.box));
+  return validate(JSON.parse(new TextDecoder().decode(box.format==='sct-gzip-1'?await compress(contents,new DecompressionStream('gzip')):contents)));
 }
 
 // A read and the conditional update run in the same IndexedDB transaction. Crypto runs before it.
