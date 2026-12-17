@@ -1,6 +1,6 @@
-import {wealthPlan} from './wealth-plan.mjs?r=ebff569f1788cda3f157';
-import {fromOriginal,blankBook,change} from './ledger.mjs?r=ebff569f1788cda3f157';
-import {unlock} from './vault.mjs?r=ebff569f1788cda3f157';
+import {wealthPlan} from './wealth-plan.mjs?r=f66340658be19b560e30';
+import {fromOriginal,blankBook,change} from './ledger.mjs?r=f66340658be19b560e30';
+import {unlock} from './vault.mjs?r=f66340658be19b560e30';
 
 // The file name may have been changed by the browser. Only trust the validated contents.
 export async function inspectFile(file){

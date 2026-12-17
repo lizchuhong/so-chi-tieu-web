@@ -1,11 +1,11 @@
-import {derive,seal,storage,unlock,readWithKey} from './vault.mjs?r=ebff569f1788cda3f157';
-import {blankBook,change} from './ledger.mjs?r=ebff569f1788cda3f157';
-import {todayInVietnam} from './finance.mjs?r=ebff569f1788cda3f157';
-import {supplement,summary} from './history.mjs?r=ebff569f1788cda3f157';
-import {historyDialog} from './history-dialog.mjs?r=ebff569f1788cda3f157';
-import {enabled,enableSync,receiveBook} from './firebase.mjs?r=ebff569f1788cda3f157';
+import {derive,seal,storage,unlock,readWithKey} from './vault.mjs?r=f66340658be19b560e30';
+import {blankBook,change} from './ledger.mjs?r=f66340658be19b560e30';
+import {todayInVietnam} from './finance.mjs?r=f66340658be19b560e30';
+import {supplement,summary} from './history.mjs?r=f66340658be19b560e30';
+import {historyDialog} from './history-dialog.mjs?r=f66340658be19b560e30';
+import {enabled,enableSync,receiveBook,provider} from './connection.mjs?r=f66340658be19b560e30';
 
-import {inspectFile,startFromPlan} from './import.mjs?r=ebff569f1788cda3f157';
+import {inspectFile,startFromPlan} from './import.mjs?r=f66340658be19b560e30';
 
 const $=q=>document.querySelector(q);
 const gate=$('#device-gate'), status=$('#sync-status');
@@ -53,7 +53,7 @@ function pass(label,name='pass',fresh=false){
 function show(mode,received=null,item=null) {
   const existing=!!box,create=mode==='create',importing=mode==='restore',plan=item?.kind==='plan';
   const first=create||plan||item?.kind==='ledger';
-  const title=received?'Nhận sổ từ Google':existing?'Mở sổ của bạn':create?'Tạo sổ trên máy':importing?'Nhập tệp JSON':'Mở Sổ Chi Tiêu';
+  const title=received?'Nhận sổ từ '+provider:existing?'Mở sổ của bạn':create?'Tạo sổ trên máy':importing?'Nhập tệp JSON':'Mở Sổ Chi Tiêu';
   const file='<label>Chọn tệp JSON<input name="copy" type="file" accept=".json,application/json" required></label>';
   let note='Mật khẩu được dùng để mở sổ ngay trên thiết bị này.';
   if(existing)note='Sổ đã mã hóa trên trình duyệt này.';
@@ -64,10 +64,10 @@ function show(mode,received=null,item=null) {
     item?.kind==='encrypted'?'<strong>Bản sao toàn sổ đã mã hóa</strong><p>Dùng mật khẩu khi tải bản sao.</p>':
     item?.kind==='ledger'?'<strong>Sổ cũ · '+item.book.ledger.accounts.length+' nguồn tiền · '+item.book.ledger.entries.length+' giao dịch</strong><p>Đặt mật khẩu để mã hóa sổ trên máy này.</p>':'';
   const forms=mode==='choose'?`
-    ${enabled?'<button type="button" id="receive" class="book-action">Nhận sổ từ Google</button>':''}
     <button type="button" data-mode="restore" class="book-action">Mở tệp JSON</button>
     <p class="book-hint">Bản sao toàn sổ, dữ liệu cũ hoặc kế hoạch 20 tỷ</p>
-    <button type="button" data-mode="create" class="book-action secondary">Tạo sổ mới</button>${archive}`:`
+    <button type="button" data-mode="create" class="book-action secondary">Tạo sổ mới</button>
+    ${enabled?'<details class="recovery"><summary>Nhận sổ từ '+provider+'</summary><p>'+(provider==='thư mục'?'Chọn cùng thư mục riêng được đồng bộ trên hai máy. Đợi tệp tải xong trước khi nhận sổ. Nếu thiết bị không chọn được thư mục, hãy mở tệp JSON toàn sổ.':'Dùng cùng tài khoản với thiết bị đã đồng bộ.')+'</p><button type="button" id="receive" class="book-action">Nhận sổ từ '+provider+'</button></details>':''}${archive}`:`
     <form id="gate-form" method="post">
     ${importing&&!item?file:''}
     ${item?'<div class="file-note" role="status">'+detail+'<button class="text-action" type="button" data-mode="restore">Chọn tệp khác</button></div>':''}
@@ -135,7 +135,7 @@ function show(mode,received=null,item=null) {
   $('#open-goal').onclick=e=>{e.preventDefault();void previewGoal(mode,received,item);};
 }
 async function previewGoal(mode,received,item){
-  const {createWealthScreen}=await import('./wealth-screen.mjs?r=ebff569f1788cda3f157');
+  const {createWealthScreen}=await import('./wealth-screen.mjs?r=f66340658be19b560e30');
   const sample=blankBook();
   const screen=createWealthScreen({request:async(path,method='GET')=>{
     if(method!=='GET')throw Error('Hãy mở sổ để lưu kế hoạch.');
@@ -151,31 +151,38 @@ function lock(){
 }
 async function connect(received){
   try{
-    if(sync){await sync.check(true);return;}
+    if(sync && !sync.stopped){await sync.check(true);return;}
     sync=await enableSync({
       status,box:()=>box,stale,available:()=>!working && view.canRefresh(),
-      async replace(value){
+      async replace(value,expected){
         const next=await readWithKey(value,keys);
-        if(working || !view.canRefresh())throw Error('Hoàn tất phần đang nhập rồi đồng bộ lại.');
+        if(box!==expected || working || !view.canRefresh())throw Error('Hoàn tất phần đang nhập rồi đồng bộ lại.');
         await save(next,keys,value,true);await view.refreshBookView();
       }
     },received);
   }catch(e){status.textContent=e.message;}
 }
 async function enter(){
-  view=await import('./app.mjs?r=ebff569f1788cda3f157');
+  view=await import('./app.mjs?r=f66340658be19b560e30');
   gate.hidden=true;gate.replaceChildren();$('.shell').hidden=false;
   status.textContent=local;
   $('#logout-now').onclick=lock;
   $('#update-history').onclick=()=>historyDialog(session,view,()=>download());
   $('#quick-backup').onclick=()=>download();
   $('#refresh-now').hidden=!enabled;
-  $('#refresh-now').onclick=()=>connect();
+  const refresh=$('#refresh-now');
+  refresh.textContent='Đồng bộ qua '+provider;
+  refresh.onclick=async()=>{
+    if(refresh.disabled)return;
+    refresh.disabled=true;
+    try{await connect();}finally{refresh.disabled=false;}
+  };
   if(location.hash==='#ban-tren-may') menu(view.openDialog);
 }
 export function menu(open){
   open(`<header class="dialog-head"><h2 id="dialog-title">Sao lưu và chuyển máy</h2><button class="icon-button" data-action="close-dialog" aria-label="Đóng">×</button></header>
     <div class="dialog-form device-menu"><p>Bản sao JSON chứa toàn bộ sổ và kế hoạch đã lưu. Giữ tệp cùng mật khẩu ở nơi an toàn trước khi xóa dữ liệu trình duyệt.</p>
+    ${provider==='thư mục'?'<p>'+(enabled?'Để chuyển tự động, chọn Đồng bộ qua thư mục trên cả hai máy. Dùng cùng thư mục riêng đã đồng bộ, ví dụ trong Google Drive. Chọn lại sau mỗi lần mở sổ.':'Trình duyệt này chưa hỗ trợ đồng bộ thư mục. Tải bản sao JSON rồi chọn Mở tệp JSON ở máy chưa có sổ hoặc Cập nhật dữ liệu cũ ở máy đã có sổ.')+'</p>':''}
     <button class="button button-primary" id="backup">Tải bản sao JSON đã mã hóa</button>
     <button class="button button-secondary" id="menu-history">Cập nhật dữ liệu cũ</button>
     <button class="button button-secondary" id="previous">Tải bản lưu liền trước</button>

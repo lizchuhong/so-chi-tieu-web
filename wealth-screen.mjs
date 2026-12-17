@@ -1,7 +1,7 @@
-import './wealth-view.mjs?r=ebff569f1788cda3f157';
-import { wealthPlan } from './wealth-plan.mjs?r=ebff569f1788cda3f157';
-import { balancesFor, fixedCostTotal, formatMoney, recurringBudgetForMonth, summarizeMonth } from './finance.mjs?r=ebff569f1788cda3f157';
-import { ledgerFigures } from './investment.mjs?r=ebff569f1788cda3f157';
+import './wealth-view.mjs?r=f66340658be19b560e30';
+import { wealthPlan } from './wealth-plan.mjs?r=f66340658be19b560e30';
+import { balancesFor, fixedCostTotal, formatMoney, recurringBudgetForMonth, summarizeMonth } from './finance.mjs?r=f66340658be19b560e30';
+import { ledgerFigures } from './investment.mjs?r=f66340658be19b560e30';
 
 function startingPlan(ledger) {
   const selected = ledger.today.slice(0, 7);
