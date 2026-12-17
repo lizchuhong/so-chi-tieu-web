@@ -1,4 +1,4 @@
-import {readHistory} from './history.mjs?r=bf996c779779f445f63e';
+import {forHistory as readHistory} from './import.mjs?r=ebff569f1788cda3f157';
 
 const title='<header class="dialog-head"><h2 id="dialog-title">Cập nhật dữ liệu cũ</h2><button type="button" class="icon-button" data-action="close-dialog" aria-label="Đóng">×</button></header>';
 const close='<button type="button" class="button button-secondary" data-action="close-dialog">Hủy</button>';
@@ -28,7 +28,7 @@ export function historyDialog(session,view,exportCurrent) {
     const {panel,run}=draw(`
       <p>Chỉ bổ sung phần còn thiếu. Bạn sẽ xem trước và xác nhận trước khi lưu vào sổ đang mở.</p>
       <form id="history-file" method="post">
-        <label>Chọn bản sao JSON cũ (gốc hoặc đã mã hóa)<input type="file" name="copy" accept=".json,application/json" required></label>
+        <label>Chọn JSON toàn sổ hoặc kế hoạch<input type="file" name="copy" accept=".json,application/json" required></label>
         <label>Mật khẩu bản sao (nếu đã mã hóa)<input type="password" name="old" maxlength="512" autocomplete="off" placeholder="Để trống với tệp JSON gốc"></label>
         <button class="button button-primary" type="submit">Kiểm tra tệp</button>
       </form>
@@ -38,7 +38,14 @@ export function historyDialog(session,view,exportCurrent) {
         const incoming=await load();
         if(!alive()) return;
         if(await session.stale()) throw Error('Có bản mới từ thiết bị khác. Mở lại sổ rồi kiểm tra lại.');
-        if(alive()) preview(session.prepareUpdate(incoming));
+        if(!alive())return;
+        if(incoming.kind==='plan'){
+          const {panel,run:review}=draw('<h3>Kế hoạch tháng '+incoming.period+'</h3><p>Tệp chỉ có kế hoạch, gồm '+incoming.count+' kỳ. Ví và giao dịch vẫn được giữ nguyên. Bạn có thể xem trước. Chỉ khi chọn Lưu kế hoạch, kế hoạch hiện tại mới được thay thế.</p>'+backup+'<button class="button button-primary" id="preview-plan" type="button">Xem bản nháp kế hoạch</button>'+close,'#preview-plan');
+          panel.querySelector('#preview-plan').onclick=()=>review(async active=>{
+            if(await session.stale())throw Error('Sổ vừa thay đổi ở tab khác. Hãy mở lại sổ.');
+            if(active())session.previewPlan(incoming.plan);
+          });
+        }else preview(session.prepareUpdate(incoming));
       });
     }
 

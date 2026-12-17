@@ -1,7 +1,7 @@
-import './wealth-view.mjs?r=bf996c779779f445f63e';
-import { wealthPlan } from './wealth-plan.mjs?r=bf996c779779f445f63e';
-import { balancesFor, fixedCostTotal, formatMoney, recurringBudgetForMonth, summarizeMonth } from './finance.mjs?r=bf996c779779f445f63e';
-import { ledgerFigures } from './investment.mjs?r=bf996c779779f445f63e';
+import './wealth-view.mjs?r=ebff569f1788cda3f157';
+import { wealthPlan } from './wealth-plan.mjs?r=ebff569f1788cda3f157';
+import { balancesFor, fixedCostTotal, formatMoney, recurringBudgetForMonth, summarizeMonth } from './finance.mjs?r=ebff569f1788cda3f157';
+import { ledgerFigures } from './investment.mjs?r=ebff569f1788cda3f157';
 
 function startingPlan(ledger) {
   const selected = ledger.today.slice(0, 7);
@@ -29,7 +29,7 @@ const shell = `
   <div class="wealth-actions">
     <button class="button button-primary" type="button" data-wealth="save">Lưu kế hoạch</button>
     <label class="button button-quiet file-action">Nhập kế hoạch JSON<input type="file" accept=".json,application/json" data-wealth="import"></label>
-    <button class="button button-quiet" type="button" data-wealth="export">Tải bản sao</button>
+    <button class="button button-quiet" type="button" data-wealth="export">Tải riêng kế hoạch JSON</button>
     <button class="button button-quiet" type="button" data-wealth="reload" hidden>Nạp lại bản trên sổ</button>
     <p role="status" aria-live="polite"></p>
   </div>
@@ -43,6 +43,10 @@ const shell = `
 // Keep an unsaved draft in this signed-in session. The caller discards it on every identity change.
 export function createWealthScreen({ request }) {
   let current;
+  function draft(plan,revision){
+    current={revision,draft:wealthPlan.normalize(plan),dirty:true,edited:true,imported:true,
+      message:'Đang xem bản nháp. Chọn Lưu kế hoạch để thay kế hoạch hiện tại hoặc Nạp lại bản trên sổ để hủy.'};
+  }
   function clear() { current = undefined; }
   function open(main, ledger) {
     const s = current ??= { revision: 0, draft: null, loading: null, saving: false, dirty: false, conflict: false, message: '' };
@@ -57,7 +61,7 @@ export function createWealthScreen({ request }) {
       const save = root.querySelector('[data-wealth="save"]');
       if (save) save.disabled = s.saving || s.conflict || !s.dirty;
       const reload = root.querySelector('[data-wealth="reload"]');
-      if (reload) reload.hidden = !s.conflict;
+      if (reload) reload.hidden = !s.conflict && !(s.imported && s.dirty);
     }
     function updateReference() {
       const { selected, periods } = s.draft;
@@ -125,11 +129,13 @@ export function createWealthScreen({ request }) {
         if (!file) return;
         try {
           if (file.size > 1_000_000) throw new Error('Tệp quá lớn.');
-          const imported = wealthPlan.normalize(JSON.parse(await file.text()));
+          const parsed=JSON.parse((await file.text()).replace(/^\uFEFF/,''));
+          if(parsed?.accounts || parsed?.box)throw Error('Đây là bản sao sổ. Chọn Cập nhật dữ liệu cũ để nhập ví và giao dịch.');
+          const imported = wealthPlan.normalize(parsed);
           if (!active()) return;
           if (s.dirty && s.edited && !window.confirm('Mở kế hoạch từ tệp và thay bản nháp đang sửa?')) return;
           view.value = imported;
-          changed(view.value);
+          s.imported = true; changed(view.value);
           s.message = 'Đã nhập bản nháp. Chọn Lưu kế hoạch để dùng trên sổ.'; setStatus();
         } catch (error) {
           if (active()) { s.message = error instanceof SyntaxError ? 'Tệp JSON không hợp lệ.' : error.message; setStatus(); }
@@ -162,5 +168,5 @@ export function createWealthScreen({ request }) {
       retry.className = 'button'; retry.textContent = 'Thử lại'; retry.onclick = () => open(main, s.ledger); root.append(retry);
     });
   }
-  return { open, clear, hasDraft:()=>!!(current && (current.saving || current.dirty && current.edited)) };
+  return { open, clear, draft, hasDraft:()=>!!(current && (current.saving || current.dirty && current.edited)) };
 }

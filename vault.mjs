@@ -1,4 +1,4 @@
-import { validate } from './ledger.mjs?r=bf996c779779f445f63e';
+import { validate } from './ledger.mjs?r=ebff569f1788cda3f157';
 
 const utf8=new TextEncoder();
 const encode=bytes=>{

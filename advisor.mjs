@@ -1,4 +1,4 @@
-import { debtPaymentPlan, debtPaymentsByLoan, formatMoney, rankDebts, savingsGoalTarget } from './finance.mjs?r=bf996c779779f445f63e';
+import { debtPaymentPlan, debtPaymentsByLoan, formatMoney, rankDebts, savingsGoalTarget } from './finance.mjs?r=ebff569f1788cda3f157';
 
 function debtExplanation(context) {
   const { debtRows, debtValues, debtTotals } = context;

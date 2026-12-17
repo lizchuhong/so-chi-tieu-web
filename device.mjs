@@ -1,9 +1,11 @@
-import {derive,seal,storage,unlock,readWithKey} from './vault.mjs?r=bf996c779779f445f63e';
-import {blankBook,change} from './ledger.mjs?r=bf996c779779f445f63e';
-import {todayInVietnam} from './finance.mjs?r=bf996c779779f445f63e';
-import {readHistory,supplement,summary} from './history.mjs?r=bf996c779779f445f63e';
-import {historyDialog} from './history-dialog.mjs?r=bf996c779779f445f63e';
-import {enabled,enableSync,receiveBook} from './firebase.mjs?r=bf996c779779f445f63e';
+import {derive,seal,storage,unlock,readWithKey} from './vault.mjs?r=ebff569f1788cda3f157';
+import {blankBook,change} from './ledger.mjs?r=ebff569f1788cda3f157';
+import {todayInVietnam} from './finance.mjs?r=ebff569f1788cda3f157';
+import {supplement,summary} from './history.mjs?r=ebff569f1788cda3f157';
+import {historyDialog} from './history-dialog.mjs?r=ebff569f1788cda3f157';
+import {enabled,enableSync,receiveBook} from './firebase.mjs?r=ebff569f1788cda3f157';
+
+import {inspectFile,startFromPlan} from './import.mjs?r=ebff569f1788cda3f157';
 
 const $=q=>document.querySelector(q);
 const gate=$('#device-gate'), status=$('#sync-status');
@@ -13,6 +15,11 @@ let db,box,keys,book,view,working=false,sync,changes=0;
 const stale=async()=> (await db.read())?.box!==box?.box;
 const session={
   handle:'trên máy này',get revision(){return changes+1;},stale,
+  previewPlan(plan){
+    if(working || view.hasDraft())throw Error('Hãy lưu phần đang nhập trước khi mở kế hoạch.');
+    view.closeDialog();
+    view.showPlan(plan,book.wealth.revision);
+  },
   prepareUpdate(incoming){
     const before=box,{report,next}=supplement(book,incoming);
     return {report,async apply(){
@@ -43,26 +50,36 @@ function download(value=box){
 function pass(label,name='pass',fresh=false){
   return `<label for="p-${name}">${label}</label><div class="secret"><input type="password" required autocapitalize="none" spellcheck="false" minlength="10" maxlength="512" id="p-${name}" name="${name}" autocomplete="${fresh?'new':'current'}-password"><button type="button" aria-label="Hiện mật khẩu" data-reveal>Hiện</button></div>`;
 }
-function show(mode,received=null) {
-  const existing=!!box,create=mode==='create',backup=mode==='restore',raw=mode==='original',first=create||raw;
-  const title=received?'Nhận sổ từ Google':existing?'Mở sổ của bạn':create?'Tạo sổ trên máy':backup?'Nhập bản sao đã mã hóa':raw?'Nhập dữ liệu JSON cũ':'Mở Sổ Chi Tiêu';
+function show(mode,received=null,item=null) {
+  const existing=!!box,create=mode==='create',importing=mode==='restore',plan=item?.kind==='plan';
+  const first=create||plan||item?.kind==='ledger';
+  const title=received?'Nhận sổ từ Google':existing?'Mở sổ của bạn':create?'Tạo sổ trên máy':importing?'Nhập tệp JSON':'Mở Sổ Chi Tiêu';
   const file='<label>Chọn tệp JSON<input name="copy" type="file" accept=".json,application/json" required></label>';
+  let note='Mật khẩu được dùng để mở sổ ngay trên thiết bị này.';
+  if(existing)note='Sổ đã mã hóa trên trình duyệt này.';
+  else if(mode==='choose')note='Nếu đã có sổ, hãy mở bản sao để giữ các giao dịch cũ.';
+  else if(importing)note='Chọn bản sao toàn sổ, JSON cũ hoặc kế hoạch. Ứng dụng sẽ kiểm tra nội dung tệp trên máy.';
+  else if(create)note='Dữ liệu sẽ được mã hóa ngay trên thiết bị này.';
+  const detail=plan?'<strong>Kế hoạch tháng '+item.period+' · '+item.count+' kỳ</strong><p>Tệp này chỉ chứa kế hoạch. Để lấy ví và giao dịch cũ, hãy chọn tệp toàn sổ từ nút <b>Tải JSON</b> trên máy cũ.</p><p>Nếu tiếp tục, bạn sẽ tạo sổ mới chỉ có kế hoạch này. Có thể bổ sung giao dịch sau.</p>':
+    item?.kind==='encrypted'?'<strong>Bản sao toàn sổ đã mã hóa</strong><p>Dùng mật khẩu khi tải bản sao.</p>':
+    item?.kind==='ledger'?'<strong>Sổ cũ · '+item.book.ledger.accounts.length+' nguồn tiền · '+item.book.ledger.entries.length+' giao dịch</strong><p>Đặt mật khẩu để mã hóa sổ trên máy này.</p>':'';
   const forms=mode==='choose'?`
     ${enabled?'<button type="button" id="receive" class="book-action">Nhận sổ từ Google</button>':''}
-    <button type="button" data-mode="restore" class="book-action">Mở bản sao đã mã hóa</button>
-    <button type="button" data-mode="original" class="book-action secondary">Nhập JSON cũ chưa mã hóa</button>
-    <button type="button" data-mode="create" class="text-action">Tạo sổ mới</button>${archive}`:`
+    <button type="button" data-mode="restore" class="book-action">Mở tệp JSON</button>
+    <p class="book-hint">Bản sao toàn sổ, dữ liệu cũ hoặc kế hoạch 20 tỷ</p>
+    <button type="button" data-mode="create" class="book-action secondary">Tạo sổ mới</button>${archive}`:`
     <form id="gate-form" method="post">
-    ${backup||raw?file:''}
-    ${pass(first?'Đặt mật khẩu sổ':backup?'Mật khẩu của bản sao':'Mật khẩu sổ','pass',first)}
-    ${first?pass('Nhập lại mật khẩu','repeat',true)+'<p class="book-hint">Tối thiểu 10 ký tự. Hãy giữ mật khẩu và bản sao ở nơi riêng tư.</p>':''}
-    <button class="book-action" type="submit">${backup||raw||received?'Kiểm tra bản nhập':create?'Tạo và mở sổ':'Mở sổ'}</button>
+    ${importing&&!item?file:''}
+    ${item?'<div class="file-note" role="status">'+detail+'<button class="text-action" type="button" data-mode="restore">Chọn tệp khác</button></div>':''}
+    ${importing&&!item?'':pass(first?'Đặt mật khẩu sổ':item?'Mật khẩu của bản sao':'Mật khẩu sổ','pass',first)}
+    ${first?pass('Nhập lại mật khẩu','repeat',true)+'<p class="book-hint">Tối thiểu 10 ký tự. Giữ mật khẩu và bản sao ở nơi riêng tư.</p>':''}
+    ${importing&&!item?'':'<button class="book-action" type="submit">'+(plan?'Tạo sổ mới với kế hoạch này':item||received?'Kiểm tra bản nhập':create?'Tạo và mở sổ':'Mở sổ')+'</button>'}
     </form>${existing?'<p class="book-hint">Để bổ sung từ tệp khác, mở sổ rồi chọn <b>Cập nhật dữ liệu cũ</b>.</p>':'<button class="text-action" type="button" data-mode="choose">Quay lại</button>'}`;
   gate.innerHTML=`<div class="account-frame"><section class="account-art">
     <div class="brand-lockup"><img src="./icon.svg" width="43" height="43" alt="">Sổ Chi Tiêu</div>
     <img class="book-art" src="./art/three-blessings.png" width="220" alt="">
     <div class="account-copy"><span>TÍCH LŨY DÀI HẠN</span><h2>Kế hoạch 20 tỷ</h2><p>Theo dõi thu chi, tiền dành dụm và mức đầu tư từ lương mỗi tháng.</p></div>
-    </section><section class="account-panel"><h1>${title}</h1><p class="account-sub">${existing?'Sổ đã mã hóa trên trình duyệt này.':mode==='choose'?'Nếu đã có sổ, hãy mở bản sao để giữ các giao dịch cũ.':raw?'Chọn tệp JSON sổ cá nhân v24. Tệp sẽ được mã hóa trước khi lưu.':first?'Dữ liệu sẽ được mã hóa ngay trên thiết bị này.':'Mật khẩu được dùng để mở sổ ngay trên thiết bị này.'}</p>
+    </section><section class="account-panel"><h1>${title}</h1><p class="account-sub">${note}</p>
     ${forms}<p class="login-error" role="alert"></p>
     <a class="goal-entry" href="#ke-hoach" id="open-goal">Xem thử kế hoạch 20 tỷ</a></section></div>`;
   const error=gate.querySelector('[role=alert]');
@@ -81,8 +98,13 @@ function show(mode,received=null) {
     finally{for(const e of gate.querySelectorAll('button,input')) e.disabled=false;}
   }
   if($('#receive'))$('#receive').onclick=()=>submit(async()=>show('received',await receiveBook()));
+  if(form?.elements.copy)form.elements.copy.onchange=()=>submit(async()=>{
+    const parsed=await inspectFile(form.elements.copy.files[0]);
+    if(form.isConnected)show('restore',null,parsed);
+  }).finally(()=>{if(form.isConnected)form.elements.copy.value='';});
   if(form)form.onsubmit=e=>{
     e.preventDefault();
+    if(form.elements.copy)return;
     const fields=form.elements,pw=fields.pass.value;
     if(first && pw!==fields.repeat.value){error.textContent='Hai mật khẩu chưa khớp.';return;}
     return submit(async()=>{
@@ -90,37 +112,37 @@ function show(mode,received=null) {
       else if(create)await save(blankBook(),await derive(pw));
       else {
         let next,access,encrypted;
-        if(raw){
-          next=await readHistory(fields.copy.files[0],'');
+        if(first){
+          next=plan?startFromPlan(item.plan):item.book;
           access=await derive(pw);
         }else{
-          const input=fields.copy?.files[0];
-          if(!received && (!input || input.size>32*1024*1024))throw Error('Chọn tệp JSON tối đa 32 MB.');
-          try{encrypted=received?.value||JSON.parse(await input.text());}catch{throw Error('Tệp JSON không hợp lệ.');}
-          if(!['sct-gzip-1','sct-device-1'].includes(encrypted?.format))throw Error('Nếu là tệp gốc v24, quay lại và chọn Nhập JSON cũ chưa mã hóa.');
+          encrypted=received?.value||item.value;
           const opened=await unlock(encrypted,pw);
           next=opened.book;access=opened.keys;
           encrypted={format:encrypted.format,iv:encrypted.iv,salt:encrypted.salt,box:encrypted.box};
         }
         const d=summary(next.ledger);
-        if(!confirm('Mở '+d.accounts+' nguồn tiền, '+d.entries+' giao dịch, '+d.debts+' khoản nợ?\nNgày gần nhất  '+d.last+'\nSổ sẽ được lưu trên thiết bị này.'))return;
+        if(plan){
+          if(!confirm('Tạo sổ với kế hoạch '+item.period+'? Tệp này không có ví hoặc giao dịch cũ.'))return;
+        }else if(!confirm('Mở '+d.accounts+' nguồn tiền, '+d.entries+' giao dịch, '+d.debts+' khoản nợ?\nNgày gần nhất  '+d.last+'\nSổ sẽ được lưu trên thiết bị này.'))return;
         await save(next,access,encrypted);
       }
+      if(plan)history.replaceState(null,'','#ke-hoach');
       form.reset();await enter();
       if(received)await connect(received);
     });
   };
-  $('#open-goal').onclick=e=>{e.preventDefault();void previewGoal(mode,received);};
+  $('#open-goal').onclick=e=>{e.preventDefault();void previewGoal(mode,received,item);};
 }
-async function previewGoal(mode,received){
-  const {createWealthScreen}=await import('./wealth-screen.mjs?r=bf996c779779f445f63e');
+async function previewGoal(mode,received,item){
+  const {createWealthScreen}=await import('./wealth-screen.mjs?r=ebff569f1788cda3f157');
   const sample=blankBook();
   const screen=createWealthScreen({request:async(path,method='GET')=>{
     if(method!=='GET')throw Error('Hãy mở sổ để lưu kế hoạch.');
     return sample.wealth;
   }});
   gate.innerHTML='<div class="trial"><button class="button button-primary" id="back-book">Mở sổ của tôi</button><p>Đang xem thử với số liệu trống. Thay đổi tại đây không được lưu vào sổ.</p><div id="trial-plan"></div></div>';
-  $('#back-book').onclick=()=>{screen.clear();show(mode,received);};
+  $('#back-book').onclick=()=>{screen.clear();show(mode,received,item);};
   screen.open($('#trial-plan'),{...sample.ledger,today:todayInVietnam()});
   window.scrollTo(0,0);
 }
@@ -141,7 +163,7 @@ async function connect(received){
   }catch(e){status.textContent=e.message;}
 }
 async function enter(){
-  view=await import('./app.mjs?r=bf996c779779f445f63e');
+  view=await import('./app.mjs?r=ebff569f1788cda3f157');
   gate.hidden=true;gate.replaceChildren();$('.shell').hidden=false;
   status.textContent=local;
   $('#logout-now').onclick=lock;

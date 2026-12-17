@@ -105,3 +105,9 @@
   .wealth-banner .wealth-banner-art img{right:0;top:10px;width:62px;height:94px}
   .wealth-banner .wealth-banner-art .wealth-peach{display:none}
 }
+.secret button{flex:0 0 auto;padding-inline:13px;min-width:66px;white-space:nowrap;overflow-wrap:normal}
+.secret input{flex:1 1 auto;min-width:0}
+.file-note{background:#eef3e7;border-radius:14px;padding:16px;color:#314c36;font-size:15px;line-height:1.5}
+.file-note p{margin:6px 0 0}
+.file-note .text-action{margin:5px 0 -5px;min-height:38px;text-decoration:underline;text-underline-offset:3px}
+.account-panel .book-action+.book-hint{text-align:center;margin:8px 0 16px}
