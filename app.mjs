@@ -1301,7 +1301,7 @@ document.addEventListener('click', async event => {
     return;
   }
   if (action === 'profile') {
-    if (sessionInfo?.signedIn) deviceMenu(openDialog);
+    if (sessionInfo?.signedIn) deviceMenu(openDialog, () => { page = 1; return load(); });
     return;
   }
   if (!real) return;

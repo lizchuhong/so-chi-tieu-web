@@ -10,14 +10,34 @@
 .gate-grid h2{font-size:clamp(22px,2vw,28px);letter-spacing:-.035em;margin:0}
 .gate-cloud{border-top:1px solid #3d4b302e;margin-top:28px;padding-top:26px;clear:both}
 .gate-cloud h2{font-size:19px}
+.gate-intro,.book-choices{min-width:0}
+.book-choices{display:grid;gap:12px;margin:20px 0}
+.book-choices details{border:1px solid var(--line);padding:0 12px;border-radius:12px}
+.gate-grid .book-choices summary{padding:14px 0;line-height:1.4}
+.book-choices details p{font-size:14px;line-height:1.5;margin-top:0;color:var(--muted)}
+.book-choices details .button{width:100%;margin-bottom:12px}
+.exit-import{background:var(--sage);color:var(--sage-ink);font-size:14px;line-height:1.5;padding:14px;border-radius:12px}
+.gate-form .exit-import .button{margin-top:9px;width:100%;display:flex;align-items:center;justify-content:center;padding:8px;text-decoration:none;background:#385e42;color:white}
+.login-help{margin-top:8px}
+.login-help .button,.login-help input{width:100%}
+.login-help input{margin-top:10px}
+.login-help [role=status]:empty{display:none}
 .gate-grid form,.device-menu form,.gate-grid label,.device-menu label,.gate-links{display:grid;gap:8px;min-width:0}
 .gate-grid form,.device-menu form{gap:16px;margin:20px 0 6px}
 .gate-grid input,.device-menu input{width:100%;min-width:0;max-width:100%;padding:11px;background:var(--input);border-radius:10px;border:1px solid var(--line);font-size:16px}
 .gate-grid label,.device-menu label{font-size:14px;font-weight:650}
+.book-password,.book-password>div{min-width:0}
+.book-password>div{display:flex;align-items:center;gap:6px;margin-top:8px}
+.book-password>div input{flex:1;margin:0;min-height:46px}
+.book-password button{min-width:52px;min-height:46px;color:var(--accent);border:1px solid var(--line);background:var(--rail);border-radius:10px;font-size:14px;font-weight:650}
+.unlock-help{margin-top:14px;color:var(--muted);font-size:14px}
+.gate-form .unlock-help summary{min-height:44px;padding:12px 0}
 .gate-grid .button,.device-menu .button{justify-content:center;min-height:46px;text-align:center;white-space:normal}
 .gate-grid small,.gate-form>p{color:var(--muted);line-height:1.55}
 .gate-links{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 24px}
 .gate-links button,.gate-form a, .gate-grid summary,.device-menu summary{background:none;border:none;color:var(--accent);padding:7px 0;cursor:pointer;font-weight:650;font-size:14px;text-align:left}
+.gate-cloud .login-help summary{color:#2c5135;line-height:1.45;min-height:44px;padding:12px 0}
+.gate-links button{min-height:44px}
 .device-error[role=alert]{color:var(--negative);margin:0}
 .device-error:empty{display:none}
 .device-menu hr{border:0;border-top:1px solid var(--line);width:100%}
@@ -26,8 +46,10 @@
 .device-label{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--surface);padding:9px 28px;border-bottom:1px solid var(--line);font-size:14px}
 .device-label a{color:var(--accent);text-decoration:none;font-weight:650}
 @media(max-width:780px){
-  #device-gate{max-width:540px}
+  #device-gate{max-width:540px;padding-top:18px}
+  #device-gate>header{margin-bottom:16px}
   .gate-grid{grid-template-columns:100%}
+  .gate-grid:not([data-mode-view="choose"])>.gate-form{order:-1}
   .gate-intro>img{width:84px}
   .gate-grid>section{padding:22px}
   .gate-intro h1{font-size:35px;margin:8px 0}
@@ -35,7 +57,7 @@
   .gate-cloud p,.gate-intro>p:not(.eyebrow){font-size:14px;line-height:1.42;margin:6px 0 12px}
   .device-label{padding:10px 15px;font-size:13px}
 }
-.gate-grid .gate-cloud a{display:flex;width:100%;text-decoration:none;margin:10px 0 0}
-.gate-grid .gate-cloud .sync-link{background:#385e42;color:#fff;border-color:#385e42}
-.gate-grid .gate-cloud .sync-link:hover{background:#27422d}
+#device-gate .gate-cloud a{display:flex;width:100%;text-decoration:none;margin:10px 0 0;white-space:normal;text-align:center}
+#device-gate .gate-cloud .sync-link{background:#385e42;color:#fff;border-color:#385e42}
+#device-gate .gate-cloud .sync-link:hover{background:#27422d}
 #sync-status{overflow-wrap:anywhere}
