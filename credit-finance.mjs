@@ -1,4 +1,4 @@
-import { categoriesById, isDate, isMoney, MAX_MONEY, todayInVietnam } from './finance.mjs?r=f66340658be19b560e30';
+import { categoriesById, isDate, isMoney, MAX_MONEY, todayInVietnam } from './finance.mjs?r=250580d1b3d68ace0363';
 
 export function creditInterestEstimate(balance, rateBps, days = 30, mode = 'revolving') {
   if (!isMoney(balance) || !Number.isInteger(days) || days < 1 || days > 365 || !['grace', 'revolving'].includes(mode)) throw new RangeError('Dữ liệu ước tính lãi không hợp lệ.');

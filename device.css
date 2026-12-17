@@ -111,3 +111,29 @@
 .file-note p{margin:6px 0 0}
 .file-note .text-action{margin:5px 0 -5px;min-height:38px;text-decoration:underline;text-underline-offset:3px}
 .account-panel .book-action+.book-hint{text-align:center;margin:8px 0 16px}
+.book-history{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 16px;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px 18px;margin:0 0 16px;line-height:1.55;font-size:14px}
+.book-history span{color:var(--muted)}
+.book-links{display:flex;gap:4px 20px;flex-wrap:wrap}
+.book-links button{background:none;color:var(--accent);font-weight:700;font-size:inherit;min-height:44px;padding:0;border:0;text-decoration:underline;text-underline-offset:4px}
+.device-menu .transfer-summary{background:var(--sage);color:var(--sage-ink);padding:12px 14px;border-radius:12px;line-height:1.65}
+.transfer-summary small{display:block;font-size:13px}
+.device-menu p,.device-menu summary{line-height:1.5}
+.device-menu summary{cursor:pointer;font-weight:650}
+.release-tag{font-size:13px;font-weight:650;color:#526455;margin:14px 0 0;text-align:center}
+@media(max-width:740px){
+  .book-history{padding:10px 13px 2px;font-size:14px}
+  .book-links{width:100%;justify-content:space-between}
+  .book-history span{white-space:nowrap}
+}
+@media(max-width:430px){
+  .nav a{white-space:normal;text-align:center;font-size:11px;line-height:1.15;min-width:0}
+  .nav a span{width:100%;min-height:2.3em;display:grid;align-items:center;text-wrap:balance}
+  .book-history>div:first-child{display:flex;flex-wrap:wrap;column-gap:4px}
+  .book-history span{font-size:13px}
+}
+@media(max-width:350px){
+  .device-label{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #refresh-now:not([hidden]){grid-column:1;grid-row:3}
+  #logout-now{grid-column:2;grid-row:3}
+  #update-history,.device-label button{font-size:13px}
+}

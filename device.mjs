@@ -1,11 +1,12 @@
-import {derive,seal,storage,unlock,readWithKey} from './vault.mjs?r=f66340658be19b560e30';
-import {blankBook,change} from './ledger.mjs?r=f66340658be19b560e30';
-import {todayInVietnam} from './finance.mjs?r=f66340658be19b560e30';
-import {supplement,summary} from './history.mjs?r=f66340658be19b560e30';
-import {historyDialog} from './history-dialog.mjs?r=f66340658be19b560e30';
-import {enabled,enableSync,receiveBook,provider} from './connection.mjs?r=f66340658be19b560e30';
+import {fingerprint} from './reconcile.mjs?r=250580d1b3d68ace0363';
+import {derive,seal,storage,unlock,readWithKey} from './vault.mjs?r=250580d1b3d68ace0363';
+import {blankBook,change} from './ledger.mjs?r=250580d1b3d68ace0363';
+import {todayInVietnam} from './finance.mjs?r=250580d1b3d68ace0363';
+import {supplement,summary} from './history.mjs?r=250580d1b3d68ace0363';
+import {historyDialog} from './history-dialog.mjs?r=250580d1b3d68ace0363';
+import {enabled,enableSync,receiveBook,provider} from './connection.mjs?r=250580d1b3d68ace0363';
 
-import {inspectFile,startFromPlan} from './import.mjs?r=f66340658be19b560e30';
+import {inspectFile,startFromPlan} from './import.mjs?r=250580d1b3d68ace0363';
 
 const $=q=>document.querySelector(q);
 const gate=$('#device-gate'), status=$('#sync-status');
@@ -40,11 +41,15 @@ async function save(next,access=keys,encrypted=null,fromCloud=false){
   }finally{working=false;}
   if(sync && !fromCloud)sync.schedule();
 }
-function download(value=box){
+function backupFile(value){
   if(!value)throw Error('Chưa có bản lưu liền trước.');
-  const url=URL.createObjectURL(new Blob([JSON.stringify(value)],{type:'application/json'}));
-  const a=document.createElement('a');a.href=url;
-  a.download='So-Chi-Tieu-'+todayInVietnam()+'-'+value.iv.replace(/[^a-z0-9]/gi,'').slice(0,6)+'.json';
+  const name='So-Chi-Tieu-'+todayInVietnam()+'-'+value.iv.replace(/[^a-z0-9]/gi,'').slice(0,6)+'.json';
+  return new File([JSON.stringify(value)],name,{type:'application/json'});
+}
+function download(value=box){
+  const file=backupFile(value);
+  const url=URL.createObjectURL(file);
+  const a=document.createElement('a');a.href=url;a.download=file.name;
   a.click();setTimeout(()=>URL.revokeObjectURL(url),20000);
 }
 function pass(label,name='pass',fresh=false){
@@ -62,7 +67,7 @@ function show(mode,received=null,item=null) {
   else if(create)note='Dữ liệu sẽ được mã hóa ngay trên thiết bị này.';
   const detail=plan?'<strong>Kế hoạch tháng '+item.period+' · '+item.count+' kỳ</strong><p>Tệp này chỉ chứa kế hoạch. Để lấy ví và giao dịch cũ, hãy chọn tệp toàn sổ từ nút <b>Tải JSON</b> trên máy cũ.</p><p>Nếu tiếp tục, bạn sẽ tạo sổ mới chỉ có kế hoạch này. Có thể bổ sung giao dịch sau.</p>':
     item?.kind==='encrypted'?'<strong>Bản sao toàn sổ đã mã hóa</strong><p>Dùng mật khẩu khi tải bản sao.</p>':
-    item?.kind==='ledger'?'<strong>Sổ cũ · '+item.book.ledger.accounts.length+' nguồn tiền · '+item.book.ledger.entries.length+' giao dịch</strong><p>Đặt mật khẩu để mã hóa sổ trên máy này.</p>':'';
+    item?.kind==='ledger'?'<strong>Sổ cũ · '+item.book.ledger.accounts.length+' nguồn tiền · '+item.book.ledger.entries.length+' giao dịch</strong><p>Giao dịch gần nhất · '+summary(item.book.ledger).last+'</p><p>Đặt mật khẩu để mã hóa sổ trên máy này.</p>':'';
   const forms=mode==='choose'?`
     <button type="button" data-mode="restore" class="book-action">Mở tệp JSON</button>
     <p class="book-hint">Bản sao toàn sổ, dữ liệu cũ hoặc kế hoạch 20 tỷ</p>
@@ -81,7 +86,7 @@ function show(mode,received=null,item=null) {
     <div class="account-copy"><span>TÍCH LŨY DÀI HẠN</span><h2>Kế hoạch 20 tỷ</h2><p>Theo dõi thu chi, tiền dành dụm và mức đầu tư từ lương mỗi tháng.</p></div>
     </section><section class="account-panel"><h1>${title}</h1><p class="account-sub">${note}</p>
     ${forms}<p class="login-error" role="alert"></p>
-    <a class="goal-entry" href="#ke-hoach" id="open-goal">Xem thử kế hoạch 20 tỷ</a></section></div>`;
+    <a class="goal-entry" href="#ke-hoach" id="open-goal">Xem thử kế hoạch 20 tỷ</a><p class="release-tag">Sổ Chi Tiêu · v31</p></section></div>`;
   const error=gate.querySelector('[role=alert]');
   for(const b of gate.querySelectorAll('[data-mode]')) b.onclick=()=>show(b.dataset.mode);
   for(const b of gate.querySelectorAll('[data-reveal]')) b.onclick=()=>{
@@ -135,7 +140,7 @@ function show(mode,received=null,item=null) {
   $('#open-goal').onclick=e=>{e.preventDefault();void previewGoal(mode,received,item);};
 }
 async function previewGoal(mode,received,item){
-  const {createWealthScreen}=await import('./wealth-screen.mjs?r=f66340658be19b560e30');
+  const {createWealthScreen}=await import('./wealth-screen.mjs?r=250580d1b3d68ace0363');
   const sample=blankBook();
   const screen=createWealthScreen({request:async(path,method='GET')=>{
     if(method!=='GET')throw Error('Hãy mở sổ để lưu kế hoạch.');
@@ -163,7 +168,7 @@ async function connect(received){
   }catch(e){status.textContent=e.message;}
 }
 async function enter(){
-  view=await import('./app.mjs?r=f66340658be19b560e30');
+  view=await import('./app.mjs?r=250580d1b3d68ace0363');
   gate.hidden=true;gate.replaceChildren();$('.shell').hidden=false;
   status.textContent=local;
   $('#logout-now').onclick=lock;
@@ -180,14 +185,44 @@ async function enter(){
   if(location.hash==='#ban-tren-may') menu(view.openDialog);
 }
 export function menu(open){
+  const snapshot=box, stats=summary(book.ledger);
   open(`<header class="dialog-head"><h2 id="dialog-title">Sao lưu và chuyển máy</h2><button class="icon-button" data-action="close-dialog" aria-label="Đóng">×</button></header>
-    <div class="dialog-form device-menu"><p>Bản sao JSON chứa toàn bộ sổ và kế hoạch đã lưu. Giữ tệp cùng mật khẩu ở nơi an toàn trước khi xóa dữ liệu trình duyệt.</p>
-    ${provider==='thư mục'?'<p>'+(enabled?'Để chuyển tự động, chọn Đồng bộ qua thư mục trên cả hai máy. Dùng cùng thư mục riêng đã đồng bộ, ví dụ trong Google Drive. Chọn lại sau mỗi lần mở sổ.':'Trình duyệt này chưa hỗ trợ đồng bộ thư mục. Tải bản sao JSON rồi chọn Mở tệp JSON ở máy chưa có sổ hoặc Cập nhật dữ liệu cũ ở máy đã có sổ.')+'</p>':''}
-    <button class="button button-primary" id="backup">Tải bản sao JSON đã mã hóa</button>
+    <div class="dialog-form device-menu">
+    <div class="transfer-summary"><strong>${stats.accounts} nguồn tiền · ${stats.entries} giao dịch</strong><br>Gần nhất · ${stats.last}<small id="copy-code"></small></div>
+    <p><b>1. Trên máy này</b> · Tải và chuyển tệp đã mã hóa đến thiết bị của bạn. Tệp gồm cả kế hoạch đã lưu. Giữ riêng mật khẩu sổ.</p>
+    <button class="button button-primary" id="backup">Tải JSON toàn sổ</button>
+    <button class="button button-secondary" id="share-backup" hidden>Chia sẻ tệp đã mã hóa</button>
+    <p><b>2. Trên máy kia</b> · Mở cùng trang Sổ Chi Tiêu. Chọn <b>Mở tệp JSON</b> và dùng mật khẩu của bản sao. Đối chiếu mã bản sao ở mục Chuyển máy trước khi sửa.</p>
+    <p>Nếu máy nhận đã có sổ, hãy sao lưu trước rồi chọn <b>Cập nhật dữ liệu cũ</b>. Ứng dụng chỉ bổ sung mục còn thiếu, giữ kế hoạch đang có.</p>
     <button class="button button-secondary" id="menu-history">Cập nhật dữ liệu cũ</button>
+    ${provider==='thư mục'?'<details><summary>Muốn tự đồng bộ?</summary><p>'+(enabled?'Chọn Đồng bộ qua thư mục trên máy có sổ. Trên máy trống, chọn Nhận sổ từ thư mục. Cả hai cần dùng cùng thư mục riêng đã được đồng bộ và chọn lại sau mỗi lần mở.':'Trình duyệt này chưa hỗ trợ chọn thư mục. Hãy chuyển tệp JSON mỗi khi cần cập nhật.')+'</p></details>':''}
     <button class="button button-secondary" id="previous">Tải bản lưu liền trước</button>
     <button class="button button-secondary" id="lock-book">Khóa sổ</button><p class="login-error" role="alert"></p></div>`,{kind:'local'},'#backup');
-  $('#backup').onclick=()=>download();
+  const code=$('#copy-code'),error=$('.device-menu [role=alert]'),share=$('#share-backup');
+  fingerprint(snapshot).then(hash=>{
+    code.textContent='Mã bản sao · '+hash.slice(0,12).toUpperCase()+' · v31';
+  }).catch(()=>{code.textContent='Đối chiếu số giao dịch và ngày gần nhất.';});
+  function ready(){
+    if(snapshot===box && !working)return true;
+    error.textContent='Sổ đang thay đổi. Hãy mở lại mục Chuyển máy sau khi lưu.';
+    return false;
+  }
+  $('#backup').onclick=()=>{if(ready())download(snapshot);};
+  // Only a user gesture may open the OS share sheet. Pass the encrypted envelope alone.
+  if(navigator.share && navigator.canShare){
+    try{
+      const payload={files:[backupFile(snapshot)]};
+      if(navigator.canShare(payload)){
+        share.hidden=false;
+        share.onclick=async()=>{
+          if(!ready())return;
+          error.textContent='';
+          try{await navigator.share(payload);}
+          catch(e){if(e.name!=='AbortError')error.textContent='Máy chưa chia sẻ được tệp này. Chọn Tải JSON toàn sổ.';}
+        };
+      }
+    }catch{ /* Keep download available on browsers with limited file support. */ }
+  }
   $('#previous').onclick=async()=>{try{download(await db.previous());}catch(e){$('.device-menu [role=alert]').textContent=e.message;}};
   $('#menu-history').onclick=()=>$('#update-history').click();
   $('#lock-book').onclick=lock;

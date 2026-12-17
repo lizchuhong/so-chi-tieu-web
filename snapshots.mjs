@@ -1,4 +1,4 @@
-import {encode,decode,fingerprint,reconcile,limit} from './reconcile.mjs?r=f66340658be19b560e30';
+import {encode,decode,fingerprint,reconcile,limit} from './reconcile.mjs?r=250580d1b3d68ace0363';
 
 // Each write is a new, independently recoverable encrypted JSON file. Never update or delete
 // another device's file. A branch, missing parent, unreadable file or failed recheck stops writes.

@@ -1,24 +1,24 @@
-import { installMoneyInputs, formatMoneyFields } from './money-input.mjs?r=f66340658be19b560e30';
+import { installMoneyInputs, formatMoneyFields } from './money-input.mjs?r=250580d1b3d68ace0363';
 import {
   balancesFor, categoriesById, DEBT_STRATEGIES, debtDuesFor, debtPaymentPlan, debtTotals, DEFAULT_DEBT_TARGET, fixedCostHistoryItems, fixedCostHistoryMonths, PRIORITIES,
   fixedCostsForMonth, fixedCostTotal, formatMoney, formatNumber, isDate, isDebtTarget, isMoney, isMonth, MAX_FIXED_COSTS, MAX_MONEY,
   monthlyBudgetBasis, monthToDateSpending, parseMoney, parseRate, poolDepositAllocations, recurringBudgetForMonth, recurringItems, savingsAllocations, savingsForecast, savingsGoalTarget, savingsNetFor, savingsPlan, savingsPoolTotals, shiftMonth, summarizeMonth, todayInVietnam,
-} from './finance.mjs?r=f66340658be19b560e30';
+} from './finance.mjs?r=250580d1b3d68ace0363';
 import {
   accountDialog, adminAccessDialog, adminEmailDialog, adminNavItem, adminView, advisor, appearanceDialog, birthdaySuggestion, changeCategoryOptions, debtDialog, debtResult, debts, defaultFilters, deleteDialog,
   entryDialog, fixedCostRow, goalAllocation, goalFields, goalForecast, icon, journalResults, monthDialog, monthSpendingCounter, navItems, overview, profileDialog, recurringBudgetDialog,
   poolDepositDialog, poolDepositPreview, savings, savingsPoolDialog, savingsResult, sharingDialog, signInView, suspendedView, transactions, transferDialog, wallets,
-} from './view.mjs?r=f66340658be19b560e30';
-import { formatDateField, openDatePicker, parseDateInput, syncPickedDate } from './dates.mjs?r=f66340658be19b560e30';
-import { creditCardSummary, creditDateError, creditDebtDues, creditInterestEstimate } from './credit-finance.mjs?r=f66340658be19b560e30';
-import { creditCardDialog, creditReconciliationDialog, creditReconciliationPreview } from './credit-view.mjs?r=f66340658be19b560e30';
-import { createWealthScreen } from './wealth-screen.mjs?r=f66340658be19b560e30';
-import { createCommunityController } from './community.mjs?r=f66340658be19b560e30';
-import { communityNavItem, onlineBadge } from './community-view.mjs?r=f66340658be19b560e30';
-import { demoData } from './demo.mjs?r=f66340658be19b560e30';
-import { answerPlanQuestion } from './advisor.mjs?r=f66340658be19b560e30';
-import { APPEARANCE_PALETTES, validBirthDate, validPalette } from './appearance.mjs?r=f66340658be19b560e30';
-import { setupInstallation } from './install.mjs?r=f66340658be19b560e30';
+} from './view.mjs?r=250580d1b3d68ace0363';
+import { formatDateField, openDatePicker, parseDateInput, syncPickedDate } from './dates.mjs?r=250580d1b3d68ace0363';
+import { creditCardSummary, creditDateError, creditDebtDues, creditInterestEstimate } from './credit-finance.mjs?r=250580d1b3d68ace0363';
+import { creditCardDialog, creditReconciliationDialog, creditReconciliationPreview } from './credit-view.mjs?r=250580d1b3d68ace0363';
+import { createWealthScreen } from './wealth-screen.mjs?r=250580d1b3d68ace0363';
+import { createCommunityController } from './community.mjs?r=250580d1b3d68ace0363';
+import { communityNavItem, onlineBadge } from './community-view.mjs?r=250580d1b3d68ace0363';
+import { demoData } from './demo.mjs?r=250580d1b3d68ace0363';
+import { answerPlanQuestion } from './advisor.mjs?r=250580d1b3d68ace0363';
+import { APPEARANCE_PALETTES, validBirthDate, validPalette } from './appearance.mjs?r=250580d1b3d68ace0363';
+import { setupInstallation } from './install.mjs?r=250580d1b3d68ace0363';
 
 installMoneyInputs(document);
 const main = document.querySelector('#main');
@@ -48,7 +48,8 @@ let loadVersion = 0;
 let selectedForecastGoal = '';
 let demo = false;
 let sample;
-let month;
+import {openingMonth,hasHistoryView,historyStrip} from './period.mjs?r=250580d1b3d68ace0363';
+let month, autoHistory=false;
 let filters = {};
 let page = 1;
 let route = routeFromHash() ?? 'overview';
@@ -250,6 +251,9 @@ function render() {
     main.innerHTML = adminView({ allowed: sessionInfo?.isAdmin, data: adminData, loading: adminLoading, error: adminError, query: adminQuery });
     if (sessionInfo?.isAdmin && !adminData && !adminLoading && !adminError) void loadAdminUsers();
   } else main.innerHTML = views[route](context());
+  if (!demo && hasHistoryView(route)) {
+    main.querySelector('.page-heading')?.insertAdjacentHTML('afterend',historyStrip(real.entries,today(),month,route));
+  }
   formatMoneyFields(main);
 }
 
@@ -321,6 +325,7 @@ function renderJournal() {
 
 function selectMonth(value) {
   if (!isMonth(value) || value > today().slice(0, 7)) return false;
+  autoHistory = false;
   month = value;
   filters = { ...filters, ...defaultFilters(month) };
   page = 1;
@@ -337,7 +342,7 @@ function notify(message, failure = false) {
   toastTimeout = setTimeout(() => toast.classList.remove('is-visible'), 3800);
 }
 
-import {deviceRequest as request, menu as deviceMenu, goalData} from './device.mjs?r=f66340658be19b560e30';
+import {deviceRequest as request, menu as deviceMenu, goalData} from './device.mjs?r=250580d1b3d68ace0363';
 
 function clearPersonalState() {
   wealthScreen.clear();
@@ -395,7 +400,8 @@ async function load() {
     const currentMonth = today().slice(0, 7);
     const sampleMonth = shiftMonth(currentMonth, -1);
     if (demo) sample = demoData(sampleMonth);
-    month = demo ? sampleMonth : currentMonth;
+    month = demo ? sampleMonth : openingMonth(real.entries,today(),route);
+    autoHistory = !demo && month !== currentMonth;
     filters = defaultFilters(month);
     render();
   } catch (error) {
@@ -1150,6 +1156,11 @@ window.addEventListener('hashchange', () => {
   if (location.hash === '#main') return;
   const next = routeFromHash() ?? 'overview';
   if (next === route) return;
+  if (autoHistory && !hasHistoryView(next)) {
+    month = today().slice(0,7);
+    filters = defaultFilters(month);
+    autoHistory = false;
+  }
   route = next;
   page = 1;
   if (!saving) closeDialog();
@@ -1330,6 +1341,15 @@ document.addEventListener('click', async event => {
       break;
     case 'start':
       if (await begin()) main.focus({ preventScroll: true });
+      break;
+    case 'book-month':
+      if (isMonth(button.dataset.period) && button.dataset.period <= today().slice(0,7)) {
+        filters = defaultFilters(button.dataset.period);
+        selectMonth(button.dataset.period);
+      }
+      break;
+    case 'book-transfer':
+      if (sessionInfo?.signedIn) deviceMenu(openDialog);
       break;
     case 'new-entry':
       if (await begin()) openEntry();
