@@ -1,9 +1,9 @@
 import {
   balancesFor, cashUsageFor, categoriesById, debtDuesFor, fixedCostsForMonth, fixedCostTotal,
   monthlyBudgetBasis, recurringBudgetForMonth, summarizeMonth,
-} from './finance.mjs';
-import { creditCardSummary } from './credit-finance.mjs';
-import { wealthPlan } from './wealth-plan.mjs';
+} from './finance.mjs?r=bf996c779779f445f63e';
+import { creditCardSummary } from './credit-finance.mjs?r=bf996c779779f445f63e';
+import { wealthPlan } from './wealth-plan.mjs?r=bf996c779779f445f63e';
 
 const expenseGroups = {
   rent: 'fixed', bills: 'fixed', 'fixed-other': 'fixed', 'credit-interest': 'fixed',

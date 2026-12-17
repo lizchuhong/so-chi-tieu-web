@@ -1,24 +1,24 @@
-import { installMoneyInputs, formatMoneyFields } from './money-input.mjs';
+import { installMoneyInputs, formatMoneyFields } from './money-input.mjs?r=bf996c779779f445f63e';
 import {
   balancesFor, categoriesById, DEBT_STRATEGIES, debtDuesFor, debtPaymentPlan, debtTotals, DEFAULT_DEBT_TARGET, fixedCostHistoryItems, fixedCostHistoryMonths, PRIORITIES,
   fixedCostsForMonth, fixedCostTotal, formatMoney, formatNumber, isDate, isDebtTarget, isMoney, isMonth, MAX_FIXED_COSTS, MAX_MONEY,
   monthlyBudgetBasis, monthToDateSpending, parseMoney, parseRate, poolDepositAllocations, recurringBudgetForMonth, recurringItems, savingsAllocations, savingsForecast, savingsGoalTarget, savingsNetFor, savingsPlan, savingsPoolTotals, shiftMonth, summarizeMonth, todayInVietnam,
-} from './finance.mjs';
+} from './finance.mjs?r=bf996c779779f445f63e';
 import {
   accountDialog, adminAccessDialog, adminEmailDialog, adminNavItem, adminView, advisor, appearanceDialog, birthdaySuggestion, changeCategoryOptions, debtDialog, debtResult, debts, defaultFilters, deleteDialog,
   entryDialog, fixedCostRow, goalAllocation, goalFields, goalForecast, icon, journalResults, monthDialog, monthSpendingCounter, navItems, overview, profileDialog, recurringBudgetDialog,
   poolDepositDialog, poolDepositPreview, savings, savingsPoolDialog, savingsResult, sharingDialog, signInView, suspendedView, transactions, transferDialog, wallets,
-} from './view.mjs';
-import { formatDateField, openDatePicker, parseDateInput, syncPickedDate } from './dates.mjs';
-import { creditCardSummary, creditDateError, creditDebtDues, creditInterestEstimate } from './credit-finance.mjs';
-import { creditCardDialog, creditReconciliationDialog, creditReconciliationPreview } from './credit-view.mjs';
-import { createWealthScreen } from './wealth-screen.mjs';
-import { createCommunityController } from './community.mjs';
-import { communityNavItem, onlineBadge } from './community-view.mjs';
-import { demoData } from './demo.mjs';
-import { answerPlanQuestion } from './advisor.mjs';
-import { APPEARANCE_PALETTES, validBirthDate, validPalette } from './appearance.mjs';
-import { setupInstallation } from './install.mjs';
+} from './view.mjs?r=bf996c779779f445f63e';
+import { formatDateField, openDatePicker, parseDateInput, syncPickedDate } from './dates.mjs?r=bf996c779779f445f63e';
+import { creditCardSummary, creditDateError, creditDebtDues, creditInterestEstimate } from './credit-finance.mjs?r=bf996c779779f445f63e';
+import { creditCardDialog, creditReconciliationDialog, creditReconciliationPreview } from './credit-view.mjs?r=bf996c779779f445f63e';
+import { createWealthScreen } from './wealth-screen.mjs?r=bf996c779779f445f63e';
+import { createCommunityController } from './community.mjs?r=bf996c779779f445f63e';
+import { communityNavItem, onlineBadge } from './community-view.mjs?r=bf996c779779f445f63e';
+import { demoData } from './demo.mjs?r=bf996c779779f445f63e';
+import { answerPlanQuestion } from './advisor.mjs?r=bf996c779779f445f63e';
+import { APPEARANCE_PALETTES, validBirthDate, validPalette } from './appearance.mjs?r=bf996c779779f445f63e';
+import { setupInstallation } from './install.mjs?r=bf996c779779f445f63e';
 
 installMoneyInputs(document);
 const main = document.querySelector('#main');
@@ -337,7 +337,7 @@ function notify(message, failure = false) {
   toastTimeout = setTimeout(() => toast.classList.remove('is-visible'), 3800);
 }
 
-import {deviceRequest as request, menu as deviceMenu, goalData} from './device.mjs';
+import {deviceRequest as request, menu as deviceMenu, goalData} from './device.mjs?r=bf996c779779f445f63e';
 
 function clearPersonalState() {
   wealthScreen.clear();

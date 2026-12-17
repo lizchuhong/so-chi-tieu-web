@@ -1,9 +1,9 @@
-import {derive,seal,storage,unlock,readWithKey} from './vault.mjs';
-import {blankBook,change} from './ledger.mjs';
-import {todayInVietnam} from './finance.mjs';
-import {readHistory,supplement,summary} from './history.mjs';
-import {historyDialog} from './history-dialog.mjs';
-import {enabled,enableSync,receiveBook} from './firebase.mjs';
+import {derive,seal,storage,unlock,readWithKey} from './vault.mjs?r=bf996c779779f445f63e';
+import {blankBook,change} from './ledger.mjs?r=bf996c779779f445f63e';
+import {todayInVietnam} from './finance.mjs?r=bf996c779779f445f63e';
+import {readHistory,supplement,summary} from './history.mjs?r=bf996c779779f445f63e';
+import {historyDialog} from './history-dialog.mjs?r=bf996c779779f445f63e';
+import {enabled,enableSync,receiveBook} from './firebase.mjs?r=bf996c779779f445f63e';
 
 const $=q=>document.querySelector(q);
 const gate=$('#device-gate'), status=$('#sync-status');
@@ -113,7 +113,7 @@ function show(mode,received=null) {
   $('#open-goal').onclick=e=>{e.preventDefault();void previewGoal(mode,received);};
 }
 async function previewGoal(mode,received){
-  const {createWealthScreen}=await import('./wealth-screen.mjs');
+  const {createWealthScreen}=await import('./wealth-screen.mjs?r=bf996c779779f445f63e');
   const sample=blankBook();
   const screen=createWealthScreen({request:async(path,method='GET')=>{
     if(method!=='GET')throw Error('Hãy mở sổ để lưu kế hoạch.');
@@ -141,7 +141,7 @@ async function connect(received){
   }catch(e){status.textContent=e.message;}
 }
 async function enter(){
-  view=await import('./app.mjs');
+  view=await import('./app.mjs?r=bf996c779779f445f63e');
   gate.hidden=true;gate.replaceChildren();$('.shell').hidden=false;
   status.textContent=local;
   $('#logout-now').onclick=lock;

@@ -1,7 +1,7 @@
-import { dateInputField } from './dates.mjs';
-import { safe, icon } from './view.mjs';
-import { formatMoney, formatNumber, parseMoney, todayInVietnam } from './finance.mjs';
-import { splitSharedAmount } from './shared-finance.mjs';
+import { dateInputField } from './dates.mjs?r=bf996c779779f445f63e';
+import { safe, icon } from './view.mjs?r=bf996c779779f445f63e';
+import { formatMoney, formatNumber, parseMoney, todayInVietnam } from './finance.mjs?r=bf996c779779f445f63e';
+import { splitSharedAmount } from './shared-finance.mjs?r=bf996c779779f445f63e';
 
 export const communityNavItem = ['community', 'Bạn bè & sổ chung', 'share'];
 const btn = (action, label, extra = '', primary = false) => `<button type="button" class="button ${primary ? 'button-primary' : 'button-secondary'}" data-action="community-${action}" ${extra}>${label}</button>`;

@@ -1,6 +1,6 @@
-import { parseDateInput } from './dates.mjs';
-import { parseMoney } from './finance.mjs';
-import { chatMessages, communityDeleteDialog, communityExpenseDialog, communityInviteDialog, communitySettlementDialog, communityView, sharedSplitPreview } from './community-view.mjs';
+import { parseDateInput } from './dates.mjs?r=bf996c779779f445f63e';
+import { parseMoney } from './finance.mjs?r=bf996c779779f445f63e';
+import { chatMessages, communityDeleteDialog, communityExpenseDialog, communityInviteDialog, communitySettlementDialog, communityView, sharedSplitPreview } from './community-view.mjs?r=bf996c779779f445f63e';
 
 export function createCommunityController(hooks) {
   const initial = () => ({ data: null, loading: false, error: '', tab: 'friends', friend: '', group: '', before: null, history: 1, drafts: { code: '', message: {} } });

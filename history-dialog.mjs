@@ -1,4 +1,4 @@
-import {readHistory} from './history.mjs';
+import {readHistory} from './history.mjs?r=bf996c779779f445f63e';
 
 const title='<header class="dialog-head"><h2 id="dialog-title">Cập nhật dữ liệu cũ</h2><button type="button" class="icon-button" data-action="close-dialog" aria-label="Đóng">×</button></header>';
 const close='<button type="button" class="button button-secondary" data-action="close-dialog">Hủy</button>';

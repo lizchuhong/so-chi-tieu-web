@@ -1,5 +1,5 @@
-import { investmentForMonth } from './investment.mjs';
-import { formatMoney } from './finance.mjs';
+import { investmentForMonth } from './investment.mjs?r=bf996c779779f445f63e';
+import { formatMoney } from './finance.mjs?r=bf996c779779f445f63e';
 
 const decimal = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 });
 const monthLabel = month => month.slice(5) + '/' + month.slice(0, 4);
