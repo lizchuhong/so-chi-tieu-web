@@ -1,5 +1,5 @@
-import {fromOriginal,validate} from './ledger.mjs?r=250580d1b3d68ace0363';
-import {unlock} from './vault.mjs?r=250580d1b3d68ace0363';
+import {fromOriginal,validate} from './ledger.mjs?r=31595cd3f1653949c962';
+import {unlock} from './vault.mjs?r=31595cd3f1653949c962';
 
 export async function readHistory(file,password) {
   if(!file || file.size>32*1024*1024) throw Error('Chọn tệp JSON của sổ, tối đa 32 MB.');

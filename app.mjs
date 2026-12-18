@@ -1,24 +1,24 @@
-import { installMoneyInputs, formatMoneyFields } from './money-input.mjs?r=250580d1b3d68ace0363';
+import { installMoneyInputs, formatMoneyFields } from './money-input.mjs?r=31595cd3f1653949c962';
 import {
   balancesFor, categoriesById, DEBT_STRATEGIES, debtDuesFor, debtPaymentPlan, debtTotals, DEFAULT_DEBT_TARGET, fixedCostHistoryItems, fixedCostHistoryMonths, PRIORITIES,
   fixedCostsForMonth, fixedCostTotal, formatMoney, formatNumber, isDate, isDebtTarget, isMoney, isMonth, MAX_FIXED_COSTS, MAX_MONEY,
   monthlyBudgetBasis, monthToDateSpending, parseMoney, parseRate, poolDepositAllocations, recurringBudgetForMonth, recurringItems, savingsAllocations, savingsForecast, savingsGoalTarget, savingsNetFor, savingsPlan, savingsPoolTotals, shiftMonth, summarizeMonth, todayInVietnam,
-} from './finance.mjs?r=250580d1b3d68ace0363';
+} from './finance.mjs?r=31595cd3f1653949c962';
 import {
   accountDialog, adminAccessDialog, adminEmailDialog, adminNavItem, adminView, advisor, appearanceDialog, birthdaySuggestion, changeCategoryOptions, debtDialog, debtResult, debts, defaultFilters, deleteDialog,
   entryDialog, fixedCostRow, goalAllocation, goalFields, goalForecast, icon, journalResults, monthDialog, monthSpendingCounter, navItems, overview, profileDialog, recurringBudgetDialog,
   poolDepositDialog, poolDepositPreview, savings, savingsPoolDialog, savingsResult, sharingDialog, signInView, suspendedView, transactions, transferDialog, wallets,
-} from './view.mjs?r=250580d1b3d68ace0363';
-import { formatDateField, openDatePicker, parseDateInput, syncPickedDate } from './dates.mjs?r=250580d1b3d68ace0363';
-import { creditCardSummary, creditDateError, creditDebtDues, creditInterestEstimate } from './credit-finance.mjs?r=250580d1b3d68ace0363';
-import { creditCardDialog, creditReconciliationDialog, creditReconciliationPreview } from './credit-view.mjs?r=250580d1b3d68ace0363';
-import { createWealthScreen } from './wealth-screen.mjs?r=250580d1b3d68ace0363';
-import { createCommunityController } from './community.mjs?r=250580d1b3d68ace0363';
-import { communityNavItem, onlineBadge } from './community-view.mjs?r=250580d1b3d68ace0363';
-import { demoData } from './demo.mjs?r=250580d1b3d68ace0363';
-import { answerPlanQuestion } from './advisor.mjs?r=250580d1b3d68ace0363';
-import { APPEARANCE_PALETTES, validBirthDate, validPalette } from './appearance.mjs?r=250580d1b3d68ace0363';
-import { setupInstallation } from './install.mjs?r=250580d1b3d68ace0363';
+} from './view.mjs?r=31595cd3f1653949c962';
+import { formatDateField, openDatePicker, parseDateInput, syncPickedDate } from './dates.mjs?r=31595cd3f1653949c962';
+import { creditCardSummary, creditDateError, creditDebtDues, creditInterestEstimate } from './credit-finance.mjs?r=31595cd3f1653949c962';
+import { creditCardDialog, creditReconciliationDialog, creditReconciliationPreview } from './credit-view.mjs?r=31595cd3f1653949c962';
+import { createWealthScreen } from './wealth-screen.mjs?r=31595cd3f1653949c962';
+import { createCommunityController } from './community.mjs?r=31595cd3f1653949c962';
+import { communityNavItem, onlineBadge } from './community-view.mjs?r=31595cd3f1653949c962';
+import { demoData } from './demo.mjs?r=31595cd3f1653949c962';
+import { answerPlanQuestion } from './advisor.mjs?r=31595cd3f1653949c962';
+import { APPEARANCE_PALETTES, validBirthDate, validPalette } from './appearance.mjs?r=31595cd3f1653949c962';
+import { setupInstallation } from './install.mjs?r=31595cd3f1653949c962';
 
 installMoneyInputs(document);
 const main = document.querySelector('#main');
@@ -48,7 +48,7 @@ let loadVersion = 0;
 let selectedForecastGoal = '';
 let demo = false;
 let sample;
-import {openingMonth,hasHistoryView,historyStrip} from './period.mjs?r=250580d1b3d68ace0363';
+import {openingMonth,hasHistoryView,historyStrip,followsCalendar,rememberCalendar,monthMessage} from './period.mjs?r=31595cd3f1653949c962';
 let month, autoHistory=false;
 let filters = {};
 let page = 1;
@@ -261,9 +261,15 @@ function refreshCalendarCounter() {
   if (!real || document.hidden || saving) return;
   const date = today(), previous = calendarDate;
   if (date === previous) return;
+  const changedMonth = previous && previous.slice(0,7) !== date.slice(0,7);
+  if (changedMonth && !canRefresh()) return;
   calendarDate = date;
   if (!demo && previous && previous.slice(0, 7) !== date.slice(0, 7) && month === previous.slice(0, 7)) {
+    if (followsCalendar()) filters = defaultFilters(date.slice(0,7));
     selectMonth(date.slice(0, 7));
+  } else if (changedMonth && !demo && hasHistoryView(route)) {
+    // A manually selected past month stays open. Refresh the shortcut's date.
+    render();
   } else if (route === 'overview' && !demo) {
     const counter = main.querySelector('#month-spending-counter');
     if (counter) counter.outerHTML = monthSpendingCounter(context().currentSpending);
@@ -342,7 +348,7 @@ function notify(message, failure = false) {
   toastTimeout = setTimeout(() => toast.classList.remove('is-visible'), 3800);
 }
 
-import {deviceRequest as request, menu as deviceMenu, goalData} from './device.mjs?r=250580d1b3d68ace0363';
+import {deviceRequest as request, menu as deviceMenu, goalData} from './device.mjs?r=31595cd3f1653949c962';
 
 function clearPersonalState() {
   wealthScreen.clear();
@@ -400,7 +406,7 @@ async function load() {
     const currentMonth = today().slice(0, 7);
     const sampleMonth = shiftMonth(currentMonth, -1);
     if (demo) sample = demoData(sampleMonth);
-    month = demo ? sampleMonth : openingMonth(real.entries,today(),route);
+    month = demo ? sampleMonth : openingMonth(real.entries,today(),route,followsCalendar());
     autoHistory = !demo && month !== currentMonth;
     filters = defaultFilters(month);
     render();
@@ -1342,6 +1348,16 @@ document.addEventListener('click', async event => {
     case 'start':
       if (await begin()) main.focus({ preventScroll: true });
       break;
+    case 'start-month': {
+      const period = today().slice(0,7);
+      filters = defaultFilters(period);
+      if (selectMonth(period)) {
+        const remembered = rememberCalendar();
+        notify(monthMessage(real.entries,period,remembered));
+        main.querySelector('[data-action="start-month"]')?.focus({preventScroll:true});
+      }
+      break;
+    }
     case 'book-month':
       if (isMonth(button.dataset.period) && button.dataset.period <= today().slice(0,7)) {
         filters = defaultFilters(button.dataset.period);

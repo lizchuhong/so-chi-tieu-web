@@ -1,5 +1,5 @@
-import { wealthPlan } from './wealth-plan.mjs?r=250580d1b3d68ace0363';
-import { investmentPanel, refreshInvestment } from './investment-view.mjs?r=250580d1b3d68ace0363';
+import { wealthPlan } from './wealth-plan.mjs?r=31595cd3f1653949c962';
+import { investmentPanel, refreshInvestment } from './investment-view.mjs?r=31595cd3f1653949c962';
 
 const { budgetFields, goalFields, interestModes, actualFields, life, fundTarget, cash, budget,
   paydays, goal, monthPattern, period, normalize, actualBalance } = wealthPlan;
@@ -97,7 +97,7 @@ class SoChiTieuPlan extends HTMLElement {
     }
     // Keep the focused control and the scroll position while editing on mobile.
     const focus=root.activeElement?.dataset, group=focus?.group, key=focus?.key;
-    root.innerHTML='<link rel="stylesheet" href="./wealth-plan.css?r=250580d1b3d68ace0363"><section><header><h2>Kế hoạch '+(g.target===20000000000?'20 tỷ':money(g.target))+'</h2><label>Kỳ ngân sách <input type="month" data-group="month" value="'+d.selected+'"></label></header><nav aria-label="Các phần kế hoạch">'+Object.entries(tabs).map(([id,label])=>'<button data-tab="'+id+'" aria-pressed="'+(id===this.tab)+'">'+label+'</button>').join('')+'</nav>'+(this.notice?'<p class="notice" role="status">'+this.notice+'</p>':'')+(this.tab==='invest'?'':'<h3>'+tabs[this.tab]+'</h3>')+content+'</section>';
+    root.innerHTML='<link rel="stylesheet" href="./wealth-plan.css?r=31595cd3f1653949c962"><section><header><h2>Kế hoạch '+(g.target===20000000000?'20 tỷ':money(g.target))+'</h2><label>Kỳ ngân sách <input type="month" data-group="month" value="'+d.selected+'"></label></header><nav aria-label="Các phần kế hoạch">'+Object.entries(tabs).map(([id,label])=>'<button data-tab="'+id+'" aria-pressed="'+(id===this.tab)+'">'+label+'</button>').join('')+'</nav>'+(this.notice?'<p class="notice" role="status">'+this.notice+'</p>':'')+(this.tab==='invest'?'':'<h3>'+tabs[this.tab]+'</h3>')+content+'</section>';
     this.notice='';
     if(group)root.querySelector('[data-group="'+group+'"]'+(key?'[data-key="'+key+'"]':''))?.focus({preventScroll:true});
   }

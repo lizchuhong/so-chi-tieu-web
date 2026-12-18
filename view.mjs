@@ -1,10 +1,10 @@
 import {
   cashUsageFor, categoriesById, CATEGORIES, DEBT_STRATEGIES, debtPaymentPlan, debtPaymentsByLoan, debtTotals, filterEntries, fixedCostTotal, formatMoney, formatNumber,
   GOAL_TYPES, isDate, isMonth, MAX_FIXED_COSTS, MAX_MONEY, monthBounds, PRIORITIES, savingsGoalSummary, savingsPlan, signedMoney, totalsFor, WALLET_TYPES,
-} from './finance.mjs?r=250580d1b3d68ace0363';
-import { dateInputField, parseDateInput } from './dates.mjs?r=250580d1b3d68ace0363';
-import { creditOverview, creditWallets } from './credit-view.mjs?r=250580d1b3d68ace0363';
-import { APPEARANCE_PALETTES, suggestBirthdayPalette } from './appearance.mjs?r=250580d1b3d68ace0363';
+} from './finance.mjs?r=31595cd3f1653949c962';
+import { dateInputField, parseDateInput } from './dates.mjs?r=31595cd3f1653949c962';
+import { creditOverview, creditWallets } from './credit-view.mjs?r=31595cd3f1653949c962';
+import { APPEARANCE_PALETTES, suggestBirthdayPalette } from './appearance.mjs?r=31595cd3f1653949c962';
 
 const paths = {
   overview: '<rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/>',

@@ -1,12 +1,12 @@
-import {fingerprint} from './reconcile.mjs?r=250580d1b3d68ace0363';
-import {derive,seal,storage,unlock,readWithKey} from './vault.mjs?r=250580d1b3d68ace0363';
-import {blankBook,change} from './ledger.mjs?r=250580d1b3d68ace0363';
-import {todayInVietnam} from './finance.mjs?r=250580d1b3d68ace0363';
-import {supplement,summary} from './history.mjs?r=250580d1b3d68ace0363';
-import {historyDialog} from './history-dialog.mjs?r=250580d1b3d68ace0363';
-import {enabled,enableSync,receiveBook,provider} from './connection.mjs?r=250580d1b3d68ace0363';
+import {fingerprint} from './reconcile.mjs?r=31595cd3f1653949c962';
+import {derive,seal,storage,unlock,readWithKey} from './vault.mjs?r=31595cd3f1653949c962';
+import {blankBook,change} from './ledger.mjs?r=31595cd3f1653949c962';
+import {todayInVietnam} from './finance.mjs?r=31595cd3f1653949c962';
+import {supplement,summary} from './history.mjs?r=31595cd3f1653949c962';
+import {historyDialog} from './history-dialog.mjs?r=31595cd3f1653949c962';
+import {enabled,enableSync,receiveBook,provider} from './connection.mjs?r=31595cd3f1653949c962';
 
-import {inspectFile,startFromPlan} from './import.mjs?r=250580d1b3d68ace0363';
+import {inspectFile,startFromPlan} from './import.mjs?r=31595cd3f1653949c962';
 
 const $=q=>document.querySelector(q);
 const gate=$('#device-gate'), status=$('#sync-status');
@@ -86,7 +86,7 @@ function show(mode,received=null,item=null) {
     <div class="account-copy"><span>TÍCH LŨY DÀI HẠN</span><h2>Kế hoạch 20 tỷ</h2><p>Theo dõi thu chi, tiền dành dụm và mức đầu tư từ lương mỗi tháng.</p></div>
     </section><section class="account-panel"><h1>${title}</h1><p class="account-sub">${note}</p>
     ${forms}<p class="login-error" role="alert"></p>
-    <a class="goal-entry" href="#ke-hoach" id="open-goal">Xem thử kế hoạch 20 tỷ</a><p class="release-tag">Sổ Chi Tiêu · v31</p></section></div>`;
+    <a class="goal-entry" href="#ke-hoach" id="open-goal">Xem thử kế hoạch 20 tỷ</a><p class="release-tag">Sổ Chi Tiêu · v32</p></section></div>`;
   const error=gate.querySelector('[role=alert]');
   for(const b of gate.querySelectorAll('[data-mode]')) b.onclick=()=>show(b.dataset.mode);
   for(const b of gate.querySelectorAll('[data-reveal]')) b.onclick=()=>{
@@ -140,7 +140,7 @@ function show(mode,received=null,item=null) {
   $('#open-goal').onclick=e=>{e.preventDefault();void previewGoal(mode,received,item);};
 }
 async function previewGoal(mode,received,item){
-  const {createWealthScreen}=await import('./wealth-screen.mjs?r=250580d1b3d68ace0363');
+  const {createWealthScreen}=await import('./wealth-screen.mjs?r=31595cd3f1653949c962');
   const sample=blankBook();
   const screen=createWealthScreen({request:async(path,method='GET')=>{
     if(method!=='GET')throw Error('Hãy mở sổ để lưu kế hoạch.');
@@ -168,7 +168,7 @@ async function connect(received){
   }catch(e){status.textContent=e.message;}
 }
 async function enter(){
-  view=await import('./app.mjs?r=250580d1b3d68ace0363');
+  view=await import('./app.mjs?r=31595cd3f1653949c962');
   gate.hidden=true;gate.replaceChildren();$('.shell').hidden=false;
   status.textContent=local;
   $('#logout-now').onclick=lock;
@@ -200,7 +200,7 @@ export function menu(open){
     <button class="button button-secondary" id="lock-book">Khóa sổ</button><p class="login-error" role="alert"></p></div>`,{kind:'local'},'#backup');
   const code=$('#copy-code'),error=$('.device-menu [role=alert]'),share=$('#share-backup');
   fingerprint(snapshot).then(hash=>{
-    code.textContent='Mã bản sao · '+hash.slice(0,12).toUpperCase()+' · v31';
+    code.textContent='Mã bản sao · '+hash.slice(0,12).toUpperCase()+' · v32';
   }).catch(()=>{code.textContent='Đối chiếu số giao dịch và ngày gần nhất.';});
   function ready(){
     if(snapshot===box && !working)return true;
